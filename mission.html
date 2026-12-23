@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
 <title>第7冊綜合任務卡｜逛菜市場大冒險</title><style>:root{--title:28px;--c1:#f0f6e8;--c2:#d3e2c2;--ac:#6f8f5a;--dark:#43543a;--muted:#697661;--sub:#52624a;--cf1:#d3e2c2;--cf2:#f6d7b8;--cf3:#f7e3b0;--cf4:#c8dde2;--cf5:#ffffff;--accent:#6f8f5a;--ink:#43543a;--dim:#5f7052;--line:#dbe6cc;--surface:#fffaf0;--lav:#8fae7c;--lavsoft:#f0f6e8;--pink:#e0a06a;--pinksoft:#fff1e0;--mint:#d9b45b;--mintsoft:#fff8e6;--butter:#bcd0a4;--buttersoft:#f4f8ee;--shadow:0 6px 24px rgba(111,143,90,.16);--bodybg:linear-gradient(160deg,#f0f6e8,#fffaf0 48%,#fff8e6)}
-*{box-sizing:border-box}.room-badge{display:inline-block;margin-left:8px;padding:3px 12px;border-radius:999px;background:var(--accent);color:#fff;font-size:12.5px;font-weight:700;letter-spacing:.08em;vertical-align:middle}body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:linear-gradient(160deg,var(--c1),#fff 55%,var(--c2));color:#333;min-height:100vh}
+*{box-sizing:border-box}.room-badge{display:inline-block;max-width:min(78vw,420px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:8px;padding:3px 12px;border-radius:999px;background:var(--accent);color:#fff;font-size:12.5px;font-weight:700;letter-spacing:.08em;vertical-align:middle}body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:linear-gradient(160deg,var(--c1),#fff 55%,var(--c2));color:#333;min-height:100vh}
 header{padding:18px 16px 10px;text-align:center}.hero{max-width:980px;margin:0 auto;border-radius:28px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.10);border:3px solid #fff}.hero img{display:block;width:100%;height:auto}h1{margin:6px 0;color:var(--dark);font-size:clamp(24px,5vw,38px)}
 .badge{display:inline-block;background:#fff;border:2px solid var(--ac);color:var(--dark);border-radius:999px;padding:2px 14px;font-weight:700}
 nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);display:flex;gap:8px;overflow-x:auto;padding:10px 12px;border-bottom:2px solid var(--c2)}
@@ -481,7 +481,7 @@ const ROOM=(()=>{try{const r=new URLSearchParams(location.search).get("room")||"
 const ROOM_SUFFIX=ROOM?"_room"+ROOM:"";
 const ROOM_QS=ROOM?"?room="+encodeURIComponent(ROOM):"";
 function preserveRoomLinks(){if(!ROOM)return;document.querySelectorAll("a[href]:not([data-room-pick])").forEach(a=>{const h=a.getAttribute("href");if(/^(index|unit[1-5]|mission)\.html$/.test(h))a.setAttribute("href",h+ROOM_QS);});}
-function showRoomBadge(){if(!ROOM||document.querySelector("[data-room-pick]"))return;const b=document.createElement("span");b.className="room-badge";b.textContent="教室 "+ROOM+"（本教室獨立保存）";const host=document.querySelector(".hero-tag,.book-tag,.kicker");if(host&&host.parentNode)host.parentNode.insertBefore(b,host.nextSibling);else if(document.body)document.body.insertBefore(b,document.body.firstChild);}
+function showRoomBadge(){if(!ROOM||document.querySelector("[data-room-pick]"))return;const b=document.createElement("span");b.className="room-badge";b.id="roomBadge";const t=roomLabel(ROOM)+"（本教室獨立保存）";b.textContent=t;b.title=t;const host=document.querySelector(".hero-tag,.book-tag,.kicker");if(host&&host.parentNode)host.parentNode.insertBefore(b,host.nextSibling);else if(document.body)document.body.insertBefore(b,document.body.firstChild);}
 /* 教室版第一次開啟：該教室雲端為空、共用版有編輯時，自動複製共用版當起點並寫入教室鍵；
    之後各教室獨立保存。還原預設寫的是 tombstone/預設 payload（非空），不會被誤判為空而複製回來。
    同一鍵的並發讀取共用同一個 promise，避免複製的 PUT 蓋掉老師剛存的內容。 */
@@ -499,8 +499,95 @@ async function roomCloudData(url){
   return sd;})();
  _roomInFlight[url]=p;
  try{return await p;}finally{if(_roomInFlight[url]===p)delete _roomInFlight[url];}}
+/* 教室清單＋老師代稱：與東西方節日教材共用同一份（不分教室、不分冊），存共用雲端鍵
+   festivalRoomNames（{names:{房號:代稱},rooms:[房號…],ts}，不加 _roomN 後綴），
+   本機 localStorage 同鍵備份。在任一教材新增教室或改代稱，其他教材重新整理都看得到。
+   舊資料沒有 rooms 時預設教室1～4，向後相容。老師可自己按「＋增加教室」加新教室，
+   不必找人改程式；只加不刪，避免誤刪別人的教室。 */
+const ROOM_FB="https://tsl-learning-5681f-default-rtdb.asia-southeast1.firebasedatabase.app";
+const LS_ROOM_NAMES="festivalRoomNames";
+let editingRoomNames=false;
+function sanitizeRooms(list,names){const set=new Set(["1","2","3","4"]);
+ (Array.isArray(list)?list:[]).concat(Object.keys(names||{})).forEach(r=>{
+  r=String(r);if(/^[1-9][0-9]{0,2}$/.test(r))set.add(r);});
+ if(/^[1-9][0-9]{0,2}$/.test(ROOM))set.add(ROOM);
+ return[...set].sort((a,b)=>Number(a)-Number(b)).slice(0,50);}
+let roomNames=(()=>{try{const d=JSON.parse(localStorage.getItem(LS_ROOM_NAMES)||"{}");
+ const names=(d&&typeof d.names==="object"&&d.names)||{};
+ return{names,rooms:sanitizeRooms(d&&d.rooms,names),ts:(d&&d.ts)||0};}
+ catch(_){return{names:{},rooms:sanitizeRooms([],{}),ts:0};}})();
+const roomList=()=>roomNames.rooms||sanitizeRooms([],roomNames.names);
+function roomLabel(r){if(!r)return"共用版";
+ const n=String((roomNames.names||{})[r]||"").trim();return n||("教室 "+r);}
+function setRoomSaveNote(s){const e=document.getElementById("roomSaveNote");if(e)e.textContent=s;}
+function updateRoomNameDisplay(){
+ document.querySelectorAll("[data-room-pick]").forEach(a=>{const r=a.getAttribute("data-room-pick"),t=roomLabel(r);
+  a.title=t;const s=a.querySelector(".rp-name");if(s)s.textContent=t;});
+ const b=document.getElementById("roomBadge");
+ if(b&&ROOM){const t=roomLabel(ROOM)+"（本教室獨立保存）";b.textContent=t;b.title=t;}}
+let roomNamesTimer=null;
+function persistRoomNames(){roomNames.rooms=roomList();roomNames.ts=Date.now();
+ try{localStorage.setItem(LS_ROOM_NAMES,JSON.stringify(roomNames));}catch(_){}
+ updateRoomNameDisplay();setRoomSaveNote("教室清單保存中…");
+ clearTimeout(roomNamesTimer);
+ roomNamesTimer=setTimeout(()=>{fetch(ROOM_FB+"/festivalRoomNames.json",{method:"PUT",
+  headers:{"Content-Type":"application/json"},body:JSON.stringify(roomNames)})
+  .then(()=>setRoomSaveNote("教室清單已保存（雲端）"))
+  .catch(()=>setRoomSaveNote("教室清單已保存（本機），雲端稍後再試"));},600);}
+function editRoomName(r,val){roomNames.names=roomNames.names||{};val=String(val).slice(0,20);
+ if(val.trim())roomNames.names[r]=val;else delete roomNames.names[r];
+ persistRoomNames();}
+/* 入口教室選擇器：依共用清單動態產生（共用版＋全部教室），目前教室高亮；
+   連結帶 data-room-pick，preserveRoomLinks 不會再把 room 參數加到這些連結上。 */
+function renderRoomPick(){const nav=document.getElementById("roomPick");if(!nav)return;
+ nav.textContent="";
+ const lab=document.createElement("span");lab.className="rp-label";lab.textContent="選擇教室";nav.appendChild(lab);
+ ["",...roomList()].forEach(r=>{const a=document.createElement("a");
+  a.setAttribute("data-room-pick",r);a.href="index.html"+(r?"?room="+encodeURIComponent(r):"");
+  const t=roomLabel(r);a.title=t;
+  const s=document.createElement("span");s.className="rp-name";s.textContent=t;a.appendChild(s);
+  if(ROOM===r){a.className="on";a.setAttribute("aria-current","true");}
+  nav.appendChild(a);});}
+function renderRoomNameBox(){const box=document.getElementById("roomNameBox"),
+ grid=document.getElementById("roomNameGrid"),btn=document.getElementById("roomNameToggle");
+ if(btn)btn.textContent=editingRoomNames?"完成編輯":"✏️ 編輯教室名稱";
+ if(!box||!grid)return;box.hidden=!editingRoomNames;if(!editingRoomNames)return;
+ grid.textContent="";
+ roomList().forEach(r=>{const lab=document.createElement("label");lab.textContent="教室 "+r;
+  const inp=document.createElement("input");inp.setAttribute("data-room-name",r);
+  inp.value=(roomNames.names||{})[r]||"";inp.placeholder="教室 "+r;inp.maxLength=20;
+  inp.addEventListener("input",()=>editRoomName(r,inp.value));
+  lab.appendChild(inp);grid.appendChild(lab);});}
+function toggleRoomNameEdit(){editingRoomNames=!editingRoomNames;renderRoomNameBox();}
+/* 自己增加教室：編號接續現有最大號（5、6…，上限50間），存共用雲端，所有教材都看得到；
+   加完直接打開名稱編輯並聚焦新教室輸入框，讓老師馬上取自己的代稱。
+   新教室第一次開啟時，既有的 roomCloudData 邏輯會自動複製共用版當起點。 */
+function addRoom(){const rooms=roomList();
+ if(rooms.length>=50){setRoomSaveNote("教室已達上限（50 間）");return;}
+ const next=String(Math.max(...rooms.map(Number))+1);
+ roomNames.rooms=[...rooms,next];editingRoomNames=true;
+ persistRoomNames();renderRoomPick();renderRoomNameBox();
+ setRoomSaveNote("已增加"+roomLabel(next)+"，可以幫它取老師代稱，再點上方按鈕進入");
+ const inp=document.querySelector('[data-room-name="'+next+'"]');
+ if(inp){inp.scrollIntoView({block:"center"});inp.focus();}}
+async function loadRoomNames(){try{const res=await fetch(ROOM_FB+"/festivalRoomNames.json");
+ if(!res.ok)return;const d=await res.json();
+ if(!d||typeof d!=="object")return;
+ const cloudNames=(typeof d.names==="object"&&d.names)||{};
+ /* 教室清單取本機與雲端的聯集：別位老師剛加的教室不會被較新的名稱編輯蓋掉。 */
+ const merged=sanitizeRooms([...(roomNames.rooms||[]),...(Array.isArray(d.rooms)?d.rooms:[])],
+  {...roomNames.names,...cloudNames});
+ const namesNewer=(d.ts||0)>(roomNames.ts||0);
+ const roomsChanged=merged.join(",")!==roomList().join(",");
+ if(!namesNewer&&!roomsChanged)return;
+ roomNames={names:namesNewer?cloudNames:roomNames.names,rooms:merged,
+  ts:Math.max(d.ts||0,roomNames.ts||0)};
+ try{localStorage.setItem(LS_ROOM_NAMES,JSON.stringify(roomNames));}catch(_){}
+ renderRoomPick();
+ if(editingRoomNames)updateRoomNameDisplay();else{renderRoomNameBox();updateRoomNameDisplay();}
+ }catch(_){}}
 function markRoomPick(){document.querySelectorAll("[data-room-pick]").forEach(a=>{const on=a.getAttribute("data-room-pick")===ROOM;a.classList.toggle("on",on);if(on)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current");});}
-document.addEventListener("DOMContentLoaded",()=>{preserveRoomLinks();showRoomBadge();markRoomPick();});
+document.addEventListener("DOMContentLoaded",()=>{preserveRoomLinks();showRoomBadge();renderRoomPick();renderRoomNameBox();markRoomPick();updateRoomNameDisplay();loadRoomNames();});
 
 const MD={"stations": [{"key": "s1", "unit": "第 1 單元", "name": "去菜市場買菜", "emoji": "🧺", "color": "#6f8f5a", "soft": "#f0f6e8", "cultureTopic": "聾人詢價的方式", "cultureText": "菜市場裡蔬菜及水果都沒有標價，聾人一邊指著要買的蔬菜，一邊拿著筆記本和老闆筆談。", "cultureQs": ["生活中還有哪些場合，聾人也會運用筆談？", "店家提供哪些服務，可以讓聾人感到服務更周到？"], "vocab": "菜市場、食物、水果、各式各樣、每星期、星期日、唯一、空、陪去、幾次", "cards": [{"id": "s1a", "type": "情境任務", "title": "星期日陪去買菜", "body": "你只有星期日有空，陪爸爸媽媽去菜市場。用手語說出你每星期陪去幾次、菜市場有什麼。", "hint": "提示詞彙：星期日 唯一 空 有／陪去 每星期 一次／各式各樣"}, {"id": "s1b", "type": "情境任務", "title": "菜市場有什麼", "body": "你是小導遊，帶同學逛菜市場，用手語介紹菜、魚、肉、水果，並說菜市場很熱鬧。", "hint": "提示詞彙：菜市場 熱鬧 很／菜 魚 肉 水果 有"}, {"id": "s1c", "type": "手語表達", "title": "打出這兩句", "body": "請用臺灣手語打出下面的句子，注意頻率和次數放在句尾。", "gloss": "爸爸 媽媽 去 菜市場 菜 買 常常，他們 去 菜市場 每星期 三次。", "trans": "爸爸和媽媽常常去菜市場買菜，他們每個星期去三次。"}, {"id": "s1d", "type": "手語表達", "title": "我喜歡一起去", "body": "請用臺灣手語打出下面的句子。", "gloss": "我 星期日 唯一 空 有，爸爸 媽媽 我 陪去 每星期 一次。", "trans": "我只有星期日有空，每個星期陪爸爸和媽媽去一次。"}, {"id": "s1e", "type": "聾人文化", "title": "討論題 1：還有哪些場合用筆談？", "body": "任務：用手語回答這一題——除了菜市場買菜，生活中還有哪些場合聾人也會用筆談？舉兩個例子，演出其中一個情境，再用手語總結。", "hint": "想想：看醫生、餐廳點餐、問路、買票，哪裡需要筆談？", "discuss": "生活中還有哪些場合，聾人也會運用筆談？"}, {"id": "s1f", "type": "聾人文化", "title": "討論題 2：店家可以提供什麼服務？", "body": "任務：用手語回答這一題——店家提供哪些服務，可以讓聾人感到更周到？例如標價清楚、準備筆記本、價目表。選一個示範給老闆看。", "hint": "課本重點：沒有標價時，聾人指著蔬菜、用筆記本和老闆筆談。", "discuss": "店家提供哪些服務，可以讓聾人感到服務更周到？"}]}, {"key": "s2", "unit": "第 2 單元", "name": "菜市場的食物", "emoji": "🍅", "color": "#c07a3e", "soft": "#fff4e8", "cultureTopic": "手語詞彙的造詞策略", "cultureText": "食物和菜名常由食材、動作或外形組合而成，例如香菇雞湯、番茄牛肉湯；煮和炒的打法也和烹調動作有關。", "cultureQs": ["圖片中手語詞彙的打法是怎麼形成的？", "學過的詞彙中，有哪些詞彙也是用同樣方式形成的？請舉兩個例子說明。"], "vocab": "東西、雞肉、香菇、湯、蛋、番茄、洋蔥、牛肉、煮、炒、準備、大吃一頓", "cards": [{"id": "s2a", "type": "情境任務", "title": "今天買什麼", "body": "你和媽媽去菜市場，決定買雞肉、香菇、蛋、番茄、洋蔥和牛肉。用手語列出購物清單。", "hint": "提示詞彙：今天 雞肉 香菇 蛋 番茄 洋蔥 牛肉 想 買"}, {"id": "s2b", "type": "情境任務", "title": "晚上煮什麼", "body": "買了食材，晚上要煮香菇雞湯、炒番茄蛋。兩人討論誰煮、誰炒。", "hint": "提示詞彙：香菇雞湯 煮 可以／番茄 蛋 炒 可以"}, {"id": "s2c", "type": "手語表達", "title": "買菜煮湯", "body": "請用臺灣手語打出下面的句子。", "gloss": "雞肉 香菇 買，晚上 香菇雞湯 煮 可以。", "trans": "買雞肉和香菇，晚上可以煮香菇雞湯。"}, {"id": "s2d", "type": "手語表達", "title": "大吃一頓", "body": "請用臺灣手語打出下面的句子。", "gloss": "早上 去 菜市場 菜 買++，晚上 我們 大吃一頓 可以！", "trans": "早上去菜市場買菜，晚上我們就可以大吃一頓！"}, {"id": "s2e", "type": "聾人文化", "title": "討論題 1：打法怎麼形成？", "body": "任務：用手語回答這一題——觀察香菇雞湯、番茄牛肉湯、煮、炒的打法，說明它們是怎麼形成的：用食材組合、模仿動作，還是看外形？邊說邊示範。", "hint": "想想：菜名把食材打出來，煮和炒模仿烹調動作。", "discuss": "圖片中手語詞彙的打法是怎麼形成的？"}, {"id": "s2f", "type": "聾人文化", "title": "討論題 2：舉兩個同樣造詞的例子", "body": "任務：用手語回答這一題——學過的詞彙中，哪些也是用同樣方式形成的？舉兩個例子，說明每個詞由什麼組成，並打出來給大家看。", "hint": "例如：洋蔥炒牛肉、番茄炒蛋、包水餃、吃麵。", "discuss": "學過的詞彙中，有哪些詞彙也是用同樣方式形成的？請舉兩個例子說明。"}]}, {"key": "s3", "unit": "第 3 單元", "name": "多少錢？", "emoji": "🐟", "color": "#5f8a94", "soft": "#eef5f6", "cultureTopic": "聾人議價的方式", "cultureText": "聾人買東西時，會使用計算機按數字表示希望購買的價格，老闆可能在計算機按高一點價格；計算機、筆談和手勢都可作為議價工具，只要有一方點頭同意另一方提出的價格，買賣就成交。", "cultureQs": ["聾人買東西時，議價的方式和聽人有什麼不同？", "除了計算機外，還有哪些議價的方式？"], "vocab": "老闆、斤、多少錢、三百元、六百元、給(你)、雞、五百元、一千元、給(我)", "cards": [{"id": "s3a", "type": "情境任務", "title": "問牛肉多少錢", "body": "你是媽媽，問老闆牛肉一斤多少錢，買兩斤，付六百元。兩人演出買賣對話。", "hint": "提示詞彙：牛肉 斤 一 多少錢／全部 六百元 給(你)"}, {"id": "s3b", "type": "情境任務", "title": "買一隻雞", "body": "接著買雞肉：問一隻雞多少錢，付一千元，老闆找五百元。注意給的方向。", "hint": "提示詞彙：雞 一 五百元／一千元 給(你)／五百元 給(我)"}, {"id": "s3c", "type": "手語表達", "title": "牛肉多少錢", "body": "請用臺灣手語打出下面的句子，注意問和告訴的方向。", "gloss": "老闆 媽媽 問(他)：「牛肉 斤 一 多少錢？」老闆 告訴(她)：「牛肉 斤 一 三百元。」", "trans": "媽媽問老闆：「牛肉一斤多少錢？」老闆回答：「牛肉一斤三百元。」"}, {"id": "s3d", "type": "手語表達", "title": "付錢找錢", "body": "請用臺灣手語打出下面的句子，注意給的方向。", "gloss": "雞 一 媽媽 買，一千元 給(你)，五百元 給(我)。", "trans": "媽媽買了一隻雞，付了一千元，找回五百元。"}, {"id": "s3e", "type": "聾人文化", "title": "討論題 1：議價方式有什麼不同？", "body": "任務：用手語回答這一題——聾人買東西時，議價的方式和聽人有什麼不同？演出用計算機按數字出價、老闆按回高一點價格、雙方同意成交的過程。", "hint": "課本重點：計算機按數字表示希望的價格，雙方同意就成交。", "discuss": "聾人買東西時，議價的方式和聽人有什麼不同？"}, {"id": "s3f", "type": "聾人文化", "title": "討論題 2：還有哪些議價方式？", "body": "任務：用手語回答這一題——除了計算機，還有哪些議價的方式？例如筆談寫數字、手機打字、指價目表。選一個方法，兩人演出議價。", "hint": "想想：寫下來、打字、指給對方看，都能談價格。", "discuss": "除了計算機外，還有哪些議價的方式？"}]}, {"key": "s4", "unit": "第 4 單元", "name": "水果貴不貴？", "emoji": "🍍", "color": "#a8821f", "soft": "#fff8e6", "cultureTopic": "聾人老闆與顧客溝通的方式", "cultureText": "聾人老闆賣烤玉米時，會在攤位上準備好價目表、辣度等告示，客人就會知道要付多少錢。", "cultureQs": ["如果攤販老闆是聾人，他可以先準備什麼來幫助自己與顧客的溝通？", "遇到攤販老闆是聾人時，顧客可以用什麼方法跟老闆詢問物品或價格？"], "vocab": "昨天、鳳梨、蘋果、七十元、九十元、一百元、錢、貴、便宜、比較、吃虧", "cards": [{"id": "s4a", "type": "情境任務", "title": "鳳梨貴了", "body": "昨天鳳梨一顆七十元，今天九十元。用手語比較給媽媽聽，決定今天買不買鳳梨。", "hint": "提示詞彙：鳳梨 今天 昨天 比較，今天 貴"}, {"id": "s4b", "type": "情境任務", "title": "買蘋果不吃虧", "body": "蘋果今天五顆一百元，比昨天便宜。說服家人今天買蘋果。", "hint": "提示詞彙：蘋果 今天 便宜／今天 蘋果 買，吃虧 不會"}, {"id": "s4c", "type": "手語表達", "title": "比較鳳梨", "body": "請用臺灣手語打出下面的句子。", "gloss": "昨天 鳳梨 一 七十元，今天 一 九十元，鳳梨 今天 昨天 比較，今天 貴。", "trans": "昨天鳳梨一顆七十元，今天一顆九十元，今天的鳳梨比昨天的貴。"}, {"id": "s4d", "type": "手語表達", "title": "比較蘋果", "body": "請用臺灣手語打出下面的句子。", "gloss": "昨天 蘋果 四 一百元，今天 五 一百元，蘋果 今天 昨天 比較，今天 便宜。", "trans": "昨天蘋果四顆一百元，今天五顆一百元，今天的蘋果比昨天的便宜。"}, {"id": "s4e", "type": "聾人文化", "title": "討論題 1：聾人老闆先準備什麼？", "body": "任務：用手語回答這一題——如果攤販老闆是聾人，他可以先準備什麼來幫助溝通？例如價目表、辣度告示、圖片菜單。設計一張價目表並用手語介紹。", "hint": "課本例子：烤玉米攤準備價目表和辣度告示，客人就知道付多少錢。", "discuss": "如果攤販老闆是聾人，他可以先準備什麼來幫助自己與顧客的溝通？"}, {"id": "s4f", "type": "聾人文化", "title": "討論題 2：顧客怎麼詢問？", "body": "任務：用手語回答這一題——遇到聾人老闆時，顧客可以用什麼方法詢問物品或價格？例如指價目表、筆談、手機打字、學簡單手語。選一個演出來。", "hint": "想想：指給老闆看、寫下來、打字，都能問清楚。", "discuss": "遇到攤販老闆是聾人時，顧客可以用什麼方法跟老闆詢問物品或價格？"}]}, {"key": "s5", "unit": "第 5 單元", "name": "幫忙提東西", "emoji": "🧺", "color": "#a9713d", "soft": "#fdf3e3", "cultureTopic": "手提物品對手語溝通的影響", "cultureText": "手上提著東西會影響手語的溝通，所以進行手語溝通，應先把手上的東西放下來。", "cultureQs": ["如果手上提著東西，用手語溝通會有什麼影響？", "手語溝通時，還有什麼必須要注意的事項？"], "vocab": "接近、水餃、麵條、重、提、不成、提去、提來、感覺、聊天、散步、回家、幸福", "cards": [{"id": "s5a", "type": "情境任務", "title": "東西太重了", "body": "接近中午買了好多東西，爸爸媽媽提不動。你主動幫忙提菜和水果。", "hint": "提示詞彙：這些 多 重／提 不成／幫(我) 提去 可以"}, {"id": "s5b", "type": "情境任務", "title": "聊天散步回家", "body": "提好東西後，我們三個聊天散步回家。用手語說說陪爸爸媽媽買菜的感覺。", "hint": "提示詞彙：聊天 散步 回家／感覺 幸福"}, {"id": "s5c", "type": "手語表達", "title": "提不動", "body": "請用臺灣手語打出下面的句子。", "gloss": "中午 接近，我們 買++ 多。菜 魚 肉 水果 水餃 麵條 有，這些 多 重。", "trans": "接近中午，我們買了好多東西。有蔬菜、魚、肉、水果、水餃、麵條，東西又多又重。"}, {"id": "s5d", "type": "手語表達", "title": "幫忙提", "body": "請用臺灣手語打出下面的句子，注意幫的方向。", "gloss": "爸爸 問(我)：「幫(我) 提去 可以？」我 菜 水果 提來。", "trans": "爸爸問我：「你可以幫我提嗎？」我接過蔬菜和水果。"}, {"id": "s5e", "type": "聾人文化", "title": "討論題 1：提著東西有什麼影響？", "body": "任務：用手語回答這一題——如果手上提著東西，用手語溝通會有什麼影響？先演出提著袋子打手語不清楚的樣子，再示範先把東西放下來再溝通。", "hint": "課本重點：手上提著東西會影響溝通，應先放下來。", "discuss": "如果手上提著東西，用手語溝通會有什麼影響？"}, {"id": "s5f", "type": "聾人文化", "title": "討論題 2：溝通還要注意什麼？", "body": "任務：用手語回答這一題——手語溝通時，還有什麼必須要注意的事項？例如看著對方、光線清楚、不要邊走邊打。說出三個並示範一個。", "hint": "想想：眼神接觸、面對面、雙手空出來。", "discuss": "手語溝通時，還有什麼必須要注意的事項？"}]}], "cats": [{"key": "family", "title": "一起買菜的人", "from": "第1單元", "color": "#6f8f5a", "def": 0, "options": [{"label": "爸爸和媽媽", "g": "爸爸和媽媽", "t": "爸爸和媽媽"}, {"label": "媽媽", "g": "媽媽", "t": "媽媽"}, {"label": "爸爸", "g": "爸爸", "t": "爸爸"}, {"label": "哥哥", "g": "哥哥", "t": "哥哥"}, {"label": "姊姊", "g": "姊姊", "t": "姊姊"}]}, {"key": "go", "title": "陪去的次數", "from": "第1單元", "color": "#6f8f5a", "def": 0, "options": [{"label": "一次", "g": "一次", "t": "一次"}, {"label": "兩次", "g": "兩次", "t": "兩次"}, {"label": "三次", "g": "三次", "t": "三次"}]}, {"key": "food", "title": "晚上煮的菜", "from": "第2單元", "color": "#c07a3e", "def": 0, "options": [{"label": "香菇雞湯", "g": "香菇雞湯", "t": "香菇雞湯"}, {"label": "番茄炒蛋", "g": "番茄炒蛋", "t": "番茄炒蛋"}, {"label": "洋蔥炒牛肉", "g": "洋蔥炒牛肉", "t": "洋蔥炒牛肉"}, {"label": "番茄牛肉湯", "g": "番茄牛肉湯", "t": "番茄牛肉湯"}]}, {"key": "price", "title": "問價格的東西", "from": "第3單元", "color": "#5f8a94", "def": 0, "options": [{"label": "牛肉一斤", "g": "牛肉 斤 一", "t": "牛肉一斤"}, {"label": "一隻雞", "g": "雞 一", "t": "一隻雞"}, {"label": "蘋果五顆", "g": "蘋果 五", "t": "蘋果五顆"}]}, {"key": "fruit", "title": "比較的水果", "from": "第4單元", "color": "#a8821f", "def": 0, "options": [{"label": "鳳梨今天貴", "g": "鳳梨 今天 貴", "t": "鳳梨今天比較貴"}, {"label": "蘋果今天便宜", "g": "蘋果 今天 便宜", "t": "蘋果今天比較便宜"}]}, {"key": "help", "title": "幫忙提的東西", "from": "第5單元", "color": "#a9713d", "def": 0, "options": [{"label": "菜和水果", "g": "菜和水果", "t": "菜和水果"}, {"label": "魚和肉", "g": "魚和肉", "t": "魚和肉"}, {"label": "水餃和麵條", "g": "水餃和麵條", "t": "水餃和麵條"}]}, {"key": "culture", "title": "溝通方式", "from": "聾人文化", "color": "#8fae7c", "def": 0, "options": [{"label": "筆談", "g": "筆談", "t": "用筆記本筆談"}, {"label": "計算機按數字", "g": "計算機 數字 按", "t": "用計算機按數字"}, {"label": "看價目表", "g": "價目表 看", "t": "看價目表"}]}, {"key": "mood", "title": "快樂的結尾", "from": "第5單元", "color": "#a9713d", "def": 0, "options": [{"label": "感覺幸福", "g": "感覺 幸福", "t": "感覺真幸福"}, {"label": "大吃一頓", "g": "大吃一頓", "t": "大吃一頓"}, {"label": "好開心", "g": "開心 很", "t": "好開心"}]}]};
 const STATIONS=MD.stations;let SCRIPT_CATS=MD.cats;
