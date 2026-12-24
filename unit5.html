@@ -107,6 +107,9 @@ span.tok{cursor:pointer;border-radius:7px;padding:1px 3px}span.tok:hover,span.to
 #pop .exedit label{display:block;font-weight:800;color:var(--dark);margin:8px 0 4px;font-size:14px}
 #pop .exedit input[type=text]{width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:9px 11px;border-radius:10px;border:1.5px solid var(--c2);background:#fff;color:var(--dark)}
 #pop .exmsg{margin-top:8px}
+#pop .popnav{position:sticky;bottom:-1px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:10px 2px 2px;background:#fff}
+#pop .popnav button{min-height:46px;padding:8px 20px;border-radius:999px;font-size:17px;font-weight:800;margin:0;flex:1;max-width:210px}
+#pop .popcount{color:var(--muted);font-size:14px;font-weight:700;white-space:nowrap}
 #pop .x{position:absolute;top:12px;right:12px;width:44px;height:44px;padding:0;margin:0;border-radius:50%;font-size:22px;line-height:1}.score{font-weight:800;color:var(--dark);font-size:18px}.ordmeta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto}.ordmeta .score,#qTitle{background:var(--c1);border:1.5px solid var(--c2);border-radius:999px;padding:5px 16px;font-weight:800;color:var(--dark);font-size:18px;margin:0;line-height:1.4;white-space:nowrap}#order .task-btns{margin-left:0}
 @media (max-width:640px){
 main{padding:10px 10px 48px}
@@ -132,6 +135,7 @@ button.tok{font-size:17px;padding:7px 14px}
 #pop .ex .g{font-size:21px}
 #pop .ex .z{font-size:17px}
 #pop .x{top:10px;right:10px;width:42px;height:42px;font-size:20px}
+#pop .popnav{gap:8px;padding-top:8px}#pop .popnav button{min-height:44px;padding:7px 10px;font-size:16px}
 }
 /* ===== Muse 版設計移植（2026-12-22）：hero 卡片/襯線標題/區塊標籤/白卡片/粉嫩色票 ===== */
 :root{--serif:"Noto Serif TC","Songti TC",serif;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
@@ -465,6 +469,7 @@ section{margin:30px 0 0}
 <div class="badge2" id="popbadge"></div><div class="word" id="popword"></div>
 <div id="popbody"><div class="noimg">載入中…</div></div>
 <div class="ex"><div class="exhead"><div class="lab">例句<span class="small" id="popExMark"></span></div><button id="popExEditBtn" onclick="toggleExampleEdit()">編輯例句</button><button onclick="resetExample()">還原預設</button></div><div class="g" id="popExG"></div><div class="z" id="popExZ"></div><div class="exedit" id="popExEdit" style="display:none"></div><p class="small exmsg" id="popExMsg"></p></div>
+<div class="popnav"><button type="button" onclick="navPop(-1)" aria-label="上一個詞彙">‹ 上一個</button><span class="popcount" id="popCount"></span><button type="button" onclick="navPop(1)" aria-label="下一個詞彙">下一個 ›</button></div>
 </div></div>
 <script>
 const U={"n": 5, "title": "幫忙提東西", "video": "189QmGryNEFmK8fBKrz231NRG6DuDnkB_", "start": 161, "times": [170.4, 176.6, 184.4, 188.2, 193.6, 198.7, 202.7, 208.8, 213.9], "lesson": [["中午 接近，我們 買++ 多。", "接近中午，我們已經買了好多東西。"], ["菜 魚 肉 水果 水餃 麵條 有，", "有蔬菜、魚、肉、水果、水餃、麵條，"], ["這些 多 重。", "東西又多又重。"], ["爸爸 媽媽 提 不成，", "爸爸和媽媽提不動，"], ["爸爸 問(我)：「幫(我) 提去 可以？」", "爸爸問我：「你可以幫我提嗎？」"], ["我 菜 水果 提來，", "我接過蔬菜和水果，"], ["我們三個 聊天 散步 回家。", "我們一邊聊天一邊散步回家。"], ["爸爸 媽媽 我 陪去 菜 買，", "陪爸爸和媽媽去買菜，"], ["感覺 幸福。", "感覺真幸褔。"]], "vocab": ["接近", "快到", "水餃", "包水餃", "麵條", "吃麵", "重", "提", "不成", "提去", "提來", "感覺", "沒有", "中午", "菜", "魚", "肉", "水果", "幫(我)", "聊天", "散步", "回家", "幸福"], "patterns": [["做某事＋不成（無法做到）", [["爸爸 媽媽 提 不成。", "爸爸和媽媽提不動。"], ["他 筆 找 不成。", "他找不到筆。"]]], ["幫(我)＋做某事＋可以？", [["幫(我) 提去 可以？", "你可以幫我提嗎？"], ["洗碗 (你)幫忙(我) 可以？", "你可以幫我洗碗嗎？"], ["水餃 煮 (你)幫忙(我) 可以？", "你可以幫我煮水餃嗎？"]]]], "slots": [["對話練習一", "看圖回答問題：可以幫我洗碗嗎？煮水餃嗎？他有沒有找到筆和雨傘？", [["問：洗碗 (你)幫忙(我) 可以？／你可以幫我洗碗嗎？", "答：可以，洗碗 幫忙 (你) 可以。／可以，我可以幫你洗碗。"], ["水餃 煮 (你)幫忙(我) 可以？／你可以幫我煮水餃嗎？", "可以，水餃 煮 幫忙(你) 可以。／可以，我可以幫你煮水餃。"], ["筆 他 找到 有沒有？／他有沒有找到筆？", "沒有，他 筆 找 不成。／沒有，他找不到筆。"], ["雨傘 他 找到 有沒有？／他有沒有找到雨傘？", "有，雨傘 他 找到。／有，他找到雨傘。"]]], ["對話練習二", "請根據情境，用手語回答問題：他們去哪裡？買了什麼？誰幫忙爸爸？", [["問：他們 去 哪裡？／他們去哪裡？", "答：他們 去 菜市場。／他們去菜市場。"], ["他們 買 什麼？／他們買了什麼？", "他們 雞肉 蛋 蘋果 香菇 買。／他們買了雞肉、蛋、蘋果和香菇。"], ["東西 重，幫忙 爸爸 誰？／東西太重，誰幫忙爸爸？", "小孩 爸爸 幫忙(爸爸)。／小孩幫忙爸爸。"]]], ["看圖說故事", "東西又多又重，我幫忙提菜和水果，我們聊天散步回家，感覺幸福。", [["這些 東西 如何？", "這些 多 重。"], ["回家 感覺 如何？", "感覺 幸福。"]]]], "task_title": "幫忙提東西", "cats": [["時間", ["接近中午", "接近晚上", "早上"]], ["買的東西", ["菜和水果", "魚和肉", "水餃和麵條", "水果和麵條"]], ["重量感覺", ["多又重", "很重", "提不動"]], ["提不動的人", ["爸爸和媽媽", "媽媽", "爸爸", "奶奶"]], ["幫忙的人", ["我", "哥哥", "姊姊", "弟弟"]], ["幫忙提的", ["菜和水果", "魚和肉", "水餃", "麵條"]], ["回家方式", ["聊天散步回家", "一起散步回家", "慢慢走回家"]], ["感覺", ["幸福", "開心", "快樂"]], ["下次約定", ["下星期日再去", "明天再去", "星期六再去"]]], "script": [["爸爸", "{0}，我們 買++ 多。", "{0}，我們已經買了好多東西。"], ["我", "{1} 有，這些 {2}。", "有{1}，這些{2}。"], ["爸爸", "{3} 提 不成。", "{3}提不動。"], ["我", "我 幫忙 提，可以。", "我幫忙提，可以。"], ["爸爸", "{4} 幫(我) 提去 可以？", "{4}可以幫我提嗎？"], ["我", "可以，{5} 我 提來。", "可以，我接過{5}。"], ["爸爸", "謝謝 你 幫忙。", "謝謝你幫忙。"], ["我", "我們 {6}。", "我們{6}。"], ["爸爸", "陪去 菜 買，感覺 {7}。", "陪去買菜，感覺{7}。"], ["我", "對，感覺 {7}。{8}！", "對，感覺{7}。{8}！"], ["爸爸", "好，{8}！", "好，{8}！"]], "extra": [["中午 接近 買 多", "接近中午買好多"], ["菜 魚 肉 水果 有", "有菜魚肉水果"], ["這些 多 重", "東西又多又重"], ["爸爸 媽媽 提 不成", "爸爸媽媽提不動"], ["幫(我) 提去 可以", "可以幫我提嗎"], ["我 菜 水果 提來", "我接過菜和水果"], ["我們 聊天 散步 回家", "我們聊天散步回家"], ["陪去 買菜 幸福", "陪去買菜很幸福"], ["感覺 幸福", "感覺真幸福"], ["水餃 麵條 買", "買水餃和麵條"], ["東西 重 幫忙 提", "東西重幫忙提"]], "rules": [{"t": "allow", "i": 1, "iv": ["菜和水果"], "j": 5, "jv": ["菜和水果", "水餃", "麵條"]}, {"t": "allow", "i": 1, "iv": ["魚和肉"], "j": 5, "jv": ["魚和肉", "菜和水果"]}, {"t": "allow", "i": 1, "iv": ["水餃和麵條"], "j": 5, "jv": ["水餃", "麵條"]}, {"t": "allow", "i": 1, "iv": ["水果和麵條"], "j": 5, "jv": ["麵條", "菜和水果"]}], "patShort": ["句型一・提不成", "句型二・幫我可以嗎"], "examples": {"接近": ["中午 接近 買 多", "接近中午買好多"], "快到": ["中午 快到，我們 回家。", "快到中午，我們回家。"], "水餃": ["菜 魚 肉 水果 水餃 麵條 有，", "有蔬菜、魚、肉、水果、水餃、麵條，"], "包水餃": ["這 包水餃。", "這是包水餃。"], "麵條": ["菜 魚 肉 水果 水餃 麵條 有，", "有蔬菜、魚、肉、水果、水餃、麵條，"], "吃麵": ["這 吃麵。", "這是吃麵。"], "重": ["這些 多 重。", "東西又多又重。"], "提": ["爸爸 媽媽 提 不成，", "爸爸和媽媽提不動，"], "不成": ["爸爸 媽媽 提 不成，", "爸爸和媽媽提不動，"], "提去": ["爸爸 問(我)：「幫(我) 提去 可以？」", "爸爸問我：「你可以幫我提嗎？」"], "提來": ["我 菜 水果 提來，", "我接過蔬菜和水果，"], "感覺": ["感覺 幸福。", "感覺真幸褔。"], "沒有": ["筆 他 找到 有沒有？", "他有沒有找到筆？"], "中午": ["中午 接近，我們 買++ 多。", "接近中午，我們已經買了好多東西。"], "菜": ["菜 魚 肉 水果 水餃 麵條 有，", "有蔬菜、魚、肉、水果、水餃、麵條，"], "魚": ["菜 魚 肉 水果 水餃 麵條 有，", "有蔬菜、魚、肉、水果、水餃、麵條，"], "肉": ["菜 魚 肉 水果 水餃 麵條 有，", "有蔬菜、魚、肉、水果、水餃、麵條，"], "水果": ["菜 魚 肉 水果 水餃 麵條 有，", "有蔬菜、魚、肉、水果、水餃、麵條，"], "幫(我)": ["幫(我) 提去 可以？", "你可以幫我提嗎？"], "聊天": ["我們三個 聊天 散步 回家。", "我們一邊聊天一邊散步回家。"], "散步": ["我們三個 聊天 散步 回家。", "我們一邊聊天一邊散步回家。"], "回家": ["我們三個 聊天 散步 回家。", "我們一邊聊天一邊散步回家。"], "幸福": ["感覺 幸福。", "感覺真幸褔。"]}};
@@ -911,7 +916,7 @@ function resetVocab(){vocabList=[...U.vocab];editVocab=[...U.vocab];vocabDeleted
  renderVocab();if(vocabEditing)renderVocabEdit("已還原預設詞彙・保存到雲端中…");
  saveVocabCloud("已還原預設詞彙");}
 renderVocab();loadVocabCloud();
-function closePop(){$("#pop").style.display="none";}
+function closePop(){popSeq++;exEditing=false;$("#pop").style.display="none";}
 function defaultExampleOf(w){if(U.examples[w])return U.examples[w];
  const s=lessonList.find(s=>s.g.split(/\s+/).some(t=>t.replace(/[，。！？、：；「」『』…]/g,"")===w))||lessonList.find(s=>s.g.includes(w));
  return s?[s.g,s.z]:["我 "+w+"。","我"+w+"。"];}
@@ -976,7 +981,7 @@ async function resetExample(){if(!popWord)return;const w=popWord;
  exMsg="保存到雲端中…";renderExample(w);
  await syncExamples("已還原預設例句（雲端）✓");}
 loadExamplesCloud();
-let popWord="";
+let popWord="",popIdx=-1,popSeq=0;
 function popTools(w){popWord=w;return '<div class="imgtools"><label class="imgbtn">更換圖片<input type="file" accept="image/*" hidden onchange="uploadVocabImg(this)"></label><span class="small" id="popImgMsg"></span></div>';}
 async function uploadVocabImg(inp){const f=inp.files[0];inp.value="";if(!f||!popWord)return;
  const w=popWord,msg=$("#popImgMsg");if(msg)msg.textContent="上傳中…";
@@ -990,12 +995,29 @@ async function uploadVocabImg(inp){const f=inp.files[0];inp.value="";if(!f||!pop
   const m2=$("#popImgMsg");if(m2)m2.textContent="已存到雲端 ✓";
   renderVocab();
  }catch(e){const m2=$("#popImgMsg");if(m2)m2.textContent="失敗："+e.message+"，請再試一次";}}
-async function showVocab(w,src){$("#popbadge").textContent="第7冊第"+U.n+"單元";
- $("#popword").textContent=w;popWord=w;exEditing=false;exMsg="";renderExample(w);
- $("#popbody").innerHTML=(src?'<img src="'+src+'" alt="'+w+'">':'<div class="noimg">載入中…</div>')+popTools(w);
- $("#pop").style.display="grid";
+async function showVocab(w,src){const seq=++popSeq;
+ $("#popbadge").textContent="第7冊第"+U.n+"單元";
+ $("#popword").textContent=w;popWord=w;popIdx=vocabList.indexOf(w);exEditing=false;exMsg="";renderExample(w);
+ const pc=$("#popCount");if(pc)pc.textContent=popIdx>=0?("第 "+(popIdx+1)+" / "+vocabList.length+" 個"):"";
+ $("#popbody").innerHTML=(src?'<img src="'+src+'" alt="'+vEsc(w)+'">':'<div class="noimg">載入中…</div>')+popTools(w);
+ $("#pop").style.display="grid";const bx=$("#pop .box");if(bx)bx.scrollTop=0;
  if(!src){try{src=await vocabImg(w);}catch(_ ){src=null;}
-  $("#popbody").innerHTML=(src?'<img src="'+src+'" alt="'+w+'">':'<div class="noimg">尚無圖片</div>')+popTools(w);}}
+  if(seq!==popSeq||popWord!==w)return;
+  $("#popbody").innerHTML=(src?'<img src="'+src+'" alt="'+vEsc(w)+'">':'<div class="noimg">尚無圖片</div>')+popTools(w);}}
+function navPop(d){if(!vocabList.length)return;
+ if(exEditing){const gi=$("#popExGIn");if(gi&&gi.value.trim())saveExample(true);else exEditing=false;}
+ const cur=vocabList.indexOf(popWord);
+ const i=cur<0?(d>0?0:vocabList.length-1):(cur+d+vocabList.length)%vocabList.length;
+ const card=$$("#vocabGrid .card")[i];
+ showVocab(vocabList[i],card?card.dataset.src:undefined);}
+document.addEventListener("keydown",e=>{if($("#pop").style.display!=="grid")return;
+ const t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.isContentEditable))return;
+ if(e.key==="ArrowLeft")navPop(-1);else if(e.key==="ArrowRight")navPop(1);});
+(function(){let tx=null,ty=null;const pop=$("#pop");if(!pop)return;
+ pop.addEventListener("touchstart",e=>{const t=e.changedTouches[0];tx=t.clientX;ty=t.clientY;},{passive:true});
+ pop.addEventListener("touchend",e=>{if(tx===null||exEditing)return;const t=e.changedTouches[0];
+  const dx=t.clientX-tx,dy=t.clientY-ty;tx=ty=null;
+  if(Math.abs(dx)>56&&Math.abs(dx)>Math.abs(dy)*1.6)navPop(dx<0?1:-1);},{passive:true});})();
 
 /* 句型可編輯：名稱/公式/範例可改、範例新增/刪除，雲端保存（教室分流同課文） */
 const PAT_CLOUD="/book7unit"+U.n+"Patterns"+ROOM_SUFFIX+".json";

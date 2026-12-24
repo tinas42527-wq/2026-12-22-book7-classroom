@@ -107,6 +107,9 @@ span.tok{cursor:pointer;border-radius:7px;padding:1px 3px}span.tok:hover,span.to
 #pop .exedit label{display:block;font-weight:800;color:var(--dark);margin:8px 0 4px;font-size:14px}
 #pop .exedit input[type=text]{width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:9px 11px;border-radius:10px;border:1.5px solid var(--c2);background:#fff;color:var(--dark)}
 #pop .exmsg{margin-top:8px}
+#pop .popnav{position:sticky;bottom:-1px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:10px 2px 2px;background:#fff}
+#pop .popnav button{min-height:46px;padding:8px 20px;border-radius:999px;font-size:17px;font-weight:800;margin:0;flex:1;max-width:210px}
+#pop .popcount{color:var(--muted);font-size:14px;font-weight:700;white-space:nowrap}
 #pop .x{position:absolute;top:12px;right:12px;width:44px;height:44px;padding:0;margin:0;border-radius:50%;font-size:22px;line-height:1}.score{font-weight:800;color:var(--dark);font-size:18px}.ordmeta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto}.ordmeta .score,#qTitle{background:var(--c1);border:1.5px solid var(--c2);border-radius:999px;padding:5px 16px;font-weight:800;color:var(--dark);font-size:18px;margin:0;line-height:1.4;white-space:nowrap}#order .task-btns{margin-left:0}
 @media (max-width:640px){
 main{padding:10px 10px 48px}
@@ -132,6 +135,7 @@ button.tok{font-size:17px;padding:7px 14px}
 #pop .ex .g{font-size:21px}
 #pop .ex .z{font-size:17px}
 #pop .x{top:10px;right:10px;width:42px;height:42px;font-size:20px}
+#pop .popnav{gap:8px;padding-top:8px}#pop .popnav button{min-height:44px;padding:7px 10px;font-size:16px}
 }
 /* ===== Muse 版設計移植（2026-12-22）：hero 卡片/襯線標題/區塊標籤/白卡片/粉嫩色票 ===== */
 :root{--serif:"Noto Serif TC","Songti TC",serif;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
@@ -465,6 +469,7 @@ section{margin:30px 0 0}
 <div class="badge2" id="popbadge"></div><div class="word" id="popword"></div>
 <div id="popbody"><div class="noimg">載入中…</div></div>
 <div class="ex"><div class="exhead"><div class="lab">例句<span class="small" id="popExMark"></span></div><button id="popExEditBtn" onclick="toggleExampleEdit()">編輯例句</button><button onclick="resetExample()">還原預設</button></div><div class="g" id="popExG"></div><div class="z" id="popExZ"></div><div class="exedit" id="popExEdit" style="display:none"></div><p class="small exmsg" id="popExMsg"></p></div>
+<div class="popnav"><button type="button" onclick="navPop(-1)" aria-label="上一個詞彙">‹ 上一個</button><span class="popcount" id="popCount"></span><button type="button" onclick="navPop(1)" aria-label="下一個詞彙">下一個 ›</button></div>
 </div></div>
 <script>
 const U={"n": 3, "title": "多少錢？", "video": "10qsdgiVQmfUEPm1mgUePJOJay85CYgrt", "start": 155, "times": [164.5, 166.8, 171.7, 174.2, 178.4, 182.1, 186.2, 190.3, 196.8, 201.8, 205.8, 207.6], "lesson": [["老闆 媽媽 問(他)：", "媽媽問老闆："], ["「牛肉 斤 一 多少錢？」", "「牛肉一斤多少錢？」"], ["老闆 告訴(她)：", "老闆回答："], ["「牛肉 斤 一 三百元。」", "「牛肉一斤三百元。」"], ["牛肉 斤 二 媽媽 買，", "媽媽買了兩斤牛肉，"], ["全部 六百元 給(你)。", "一共付了六百元。"], ["下一個 雞肉 買，", "接著去買雞肉，"], ["老闆 媽媽 問(他)：「雞 一 多少錢？」", "媽媽問老闆：「一隻雞多少錢？」"], ["老闆 告訴(她)：「雞 一 五百元。」", "老闆回答：「一隻雞五百元。」"], ["雞 一 媽媽 買，", "媽媽買了一隻雞，"], ["一千元 給(你)，", "付了一千元，"], ["五百元 給(我)。", "找回五百元。"]], "vocab": ["老闆", "斤", "多少錢", "三百元", "六百元", "給(你)", "雞", "雞肉", "五百元", "一千元", "給(我)", "問(他)", "告訴(她)", "全部", "下一個", "媽媽", "買"], "patterns": [["食物＋斤一／一＋多少錢？", [["牛肉 斤 一 多少錢？", "牛肉一斤多少錢？"], ["雞 一 多少錢？", "一隻雞多少錢？"]]], ["問(他)／告訴(她)／給(你)／給(我)（方向朝向對方）", [["老闆 媽媽 問(他)：「牛肉 斤 一 多少錢？」", "媽媽問老闆：「牛肉一斤多少錢？」"], ["全部 六百元 給(你)。", "一共付了六百元。"], ["一千元 給(你)，五百元 給(我)。", "付了一千元，找回五百元。"]]]], "slots": [["對話練習一", "看圖回答問題：一隻雞多少錢？五百元可以買幾條魚？全部多少錢？找多少錢？", [["問：雞 一 多少錢？／一隻雞多少錢？", "答：雞 一 三百元。／一隻雞三百元。"], ["魚 五百元 買 多少 可以？／五百元可以買幾條魚？", "五百元 魚 二 買 可以。／五百元可以買二條魚。"], ["雞 一 魚 二 全部 多少錢？／一隻雞和二條魚全部多少錢？", "雞 一 魚 二 全部 八百元。／一隻雞和二條魚全部八百元。"], ["爸爸 老闆 給(爸爸) 多少錢？／老闆要找爸爸多少錢？", "爸爸 老闆 給(爸爸) 二百元。／老闆要找爸爸二百元。"]]], ["對話練習二", "請根據情境（收據：炒青菜100元、洋蔥炒蛋100元、炒牛肉200元、香菇雞湯300元，總計700元），用手語回答問題。", [["問：餐廳 他們 吃 什麼？／他們在餐廳吃了什麼？", "答：餐廳 他們 吃 炒青菜 洋蔥炒蛋 炒牛肉 香菇雞湯。／他們在餐廳吃了炒青菜、洋蔥炒蛋、炒牛肉和香菇雞湯。"], ["他們 給 多少錢？／他們付了多少錢？", "他們 七百元 給。／他們付了七百元。"]]], ["看圖說故事", "媽媽買兩斤牛肉六百元，又買一隻雞五百元，付一千元找回五百元。", [["牛肉 斤 一 多少錢？", "牛肉 斤 一 三百元。"], ["雞 一 多少錢？", "雞 一 五百元。"]]]], "task_title": "問老闆多少錢", "cats": [["買的東西", ["牛肉", "雞肉"]], ["價格", ["三百元", "五百元"]], ["買多少", ["斤二", "一"]], ["全部金額", ["六百元", "五百元"]], ["付錢", ["一千元", "兩千元"]], ["找錢", ["四百元", "一千四百元", "五百元", "一千五百元"]], ["下一個買", ["雞", "魚", "蛋", "番茄"]], ["下一個價格", ["五百元", "三百元", "一百元"]], ["結尾", ["謝謝老闆", "回家煮湯", "大吃一頓"]]], "script": [["媽媽", "老闆，{0} 多少錢？", "老闆，{0}多少錢？"], ["老闆", "{0} {1}。", "{0}{1}。"], ["媽媽", "好，{0} {2} 我 買。", "好，我買{0}{2}。"], ["老闆", "全部 {3}。", "一共{3}。"], ["媽媽", "{4} 給(你)。", "付{4}給你。"], ["老闆", "{5} 給(我) 找 你。", "找你{5}。"], ["媽媽", "下一個 {6} 買。{6} 多少錢？", "接著買{6}。{6}多少錢？"], ["老闆", "{6} {7}。", "{6}{7}。"], ["媽媽", "好，{6} 買。", "好，買{6}。"], ["老闆", "謝謝 你 買，歡迎 再來。", "謝謝你買，歡迎再來。"], ["媽媽", "{8}！", "{8}！"]], "extra": [["牛肉 斤 一 三百元", "牛肉一斤三百元"], ["牛肉 斤 二 六百元", "兩斤牛肉六百元"], ["雞 一 五百元", "一隻雞五百元"], ["媽媽 老闆 問 多少錢", "媽媽問老闆多少錢"], ["老闆 告訴 媽媽 價格", "老闆告訴媽媽價格"], ["全部 六百元 給(你)", "一共付六百元"], ["一千元 給(你)", "付一千元"], ["五百元 給(我)", "找回五百元"]], "rules": [{"t": "allow", "i": 0, "iv": ["牛肉"], "j": 1, "jv": ["三百元"]}, {"t": "allow", "i": 0, "iv": ["雞肉"], "j": 1, "jv": ["五百元"]}, {"t": "allow", "i": 1, "iv": ["三百元"], "j": 2, "jv": ["斤二"]}, {"t": "allow", "i": 1, "iv": ["三百元"], "j": 3, "jv": ["六百元"]}, {"t": "allow", "i": 1, "iv": ["五百元"], "j": 2, "jv": ["一"]}, {"t": "allow", "i": 1, "iv": ["五百元"], "j": 3, "jv": ["五百元"]}, {"t": "allow", "i": 3, "iv": ["六百元"], "j": 5, "jv": ["四百元", "一千四百元"]}, {"t": "allow", "i": 3, "iv": ["五百元"], "j": 5, "jv": ["五百元", "一千五百元"]}, {"t": "allow", "i": 4, "iv": ["一千元"], "j": 5, "jv": ["四百元", "五百元"]}, {"t": "allow", "i": 4, "iv": ["兩千元"], "j": 5, "jv": ["一千四百元", "一千五百元"]}, {"t": "allow", "i": 0, "iv": ["雞肉"], "j": 6, "jv": ["魚", "蛋", "番茄"]}, {"t": "allow", "i": 0, "iv": ["牛肉"], "j": 6, "jv": ["雞", "魚", "蛋", "番茄"]}], "patShort": ["句型一・多少錢", "句型二・給錢找錢方向"], "examples": {"老闆": ["老闆 媽媽 問(他)：", "媽媽問老闆："], "斤": ["「牛肉 斤 一 多少錢？」", "「牛肉一斤多少錢？」"], "多少錢": ["「牛肉 斤 一 多少錢？」", "「牛肉一斤多少錢？」"], "三百元": ["「牛肉 斤 一 三百元。」", "「牛肉一斤三百元。」"], "六百元": ["全部 六百元 給(你)。", "一共付了六百元。"], "給(你)": ["全部 六百元 給(你)。", "一共付了六百元。"], "雞": ["雞 一 媽媽 買，", "媽媽買了一隻雞，"], "雞肉": ["下一個 雞肉 買，", "接著去買雞肉，"], "五百元": ["老闆 告訴(她)：「雞 一 五百元。」", "老闆回答：「一隻雞五百元。」"], "一千元": ["一千元 給(你)，", "付了一千元，"], "給(我)": ["五百元 給(我)。", "找回五百元。"], "問(他)": ["老闆 媽媽 問(他)：", "媽媽問老闆："], "告訴(她)": ["老闆 告訴(她)：", "老闆回答："], "全部": ["全部 六百元 給(你)。", "一共付了六百元。"], "下一個": ["下一個 雞肉 買，", "接著去買雞肉，"], "媽媽": ["老闆 媽媽 問(他)：", "媽媽問老闆："], "買": ["牛肉 斤 二 媽媽 買，", "媽媽買了兩斤牛肉，"]}};
@@ -911,7 +916,7 @@ function resetVocab(){vocabList=[...U.vocab];editVocab=[...U.vocab];vocabDeleted
  renderVocab();if(vocabEditing)renderVocabEdit("已還原預設詞彙・保存到雲端中…");
  saveVocabCloud("已還原預設詞彙");}
 renderVocab();loadVocabCloud();
-function closePop(){$("#pop").style.display="none";}
+function closePop(){popSeq++;exEditing=false;$("#pop").style.display="none";}
 function defaultExampleOf(w){if(U.examples[w])return U.examples[w];
  const s=lessonList.find(s=>s.g.split(/\s+/).some(t=>t.replace(/[，。！？、：；「」『』…]/g,"")===w))||lessonList.find(s=>s.g.includes(w));
  return s?[s.g,s.z]:["我 "+w+"。","我"+w+"。"];}
@@ -976,7 +981,7 @@ async function resetExample(){if(!popWord)return;const w=popWord;
  exMsg="保存到雲端中…";renderExample(w);
  await syncExamples("已還原預設例句（雲端）✓");}
 loadExamplesCloud();
-let popWord="";
+let popWord="",popIdx=-1,popSeq=0;
 function popTools(w){popWord=w;return '<div class="imgtools"><label class="imgbtn">更換圖片<input type="file" accept="image/*" hidden onchange="uploadVocabImg(this)"></label><span class="small" id="popImgMsg"></span></div>';}
 async function uploadVocabImg(inp){const f=inp.files[0];inp.value="";if(!f||!popWord)return;
  const w=popWord,msg=$("#popImgMsg");if(msg)msg.textContent="上傳中…";
@@ -990,12 +995,29 @@ async function uploadVocabImg(inp){const f=inp.files[0];inp.value="";if(!f||!pop
   const m2=$("#popImgMsg");if(m2)m2.textContent="已存到雲端 ✓";
   renderVocab();
  }catch(e){const m2=$("#popImgMsg");if(m2)m2.textContent="失敗："+e.message+"，請再試一次";}}
-async function showVocab(w,src){$("#popbadge").textContent="第7冊第"+U.n+"單元";
- $("#popword").textContent=w;popWord=w;exEditing=false;exMsg="";renderExample(w);
- $("#popbody").innerHTML=(src?'<img src="'+src+'" alt="'+w+'">':'<div class="noimg">載入中…</div>')+popTools(w);
- $("#pop").style.display="grid";
+async function showVocab(w,src){const seq=++popSeq;
+ $("#popbadge").textContent="第7冊第"+U.n+"單元";
+ $("#popword").textContent=w;popWord=w;popIdx=vocabList.indexOf(w);exEditing=false;exMsg="";renderExample(w);
+ const pc=$("#popCount");if(pc)pc.textContent=popIdx>=0?("第 "+(popIdx+1)+" / "+vocabList.length+" 個"):"";
+ $("#popbody").innerHTML=(src?'<img src="'+src+'" alt="'+vEsc(w)+'">':'<div class="noimg">載入中…</div>')+popTools(w);
+ $("#pop").style.display="grid";const bx=$("#pop .box");if(bx)bx.scrollTop=0;
  if(!src){try{src=await vocabImg(w);}catch(_ ){src=null;}
-  $("#popbody").innerHTML=(src?'<img src="'+src+'" alt="'+w+'">':'<div class="noimg">尚無圖片</div>')+popTools(w);}}
+  if(seq!==popSeq||popWord!==w)return;
+  $("#popbody").innerHTML=(src?'<img src="'+src+'" alt="'+vEsc(w)+'">':'<div class="noimg">尚無圖片</div>')+popTools(w);}}
+function navPop(d){if(!vocabList.length)return;
+ if(exEditing){const gi=$("#popExGIn");if(gi&&gi.value.trim())saveExample(true);else exEditing=false;}
+ const cur=vocabList.indexOf(popWord);
+ const i=cur<0?(d>0?0:vocabList.length-1):(cur+d+vocabList.length)%vocabList.length;
+ const card=$$("#vocabGrid .card")[i];
+ showVocab(vocabList[i],card?card.dataset.src:undefined);}
+document.addEventListener("keydown",e=>{if($("#pop").style.display!=="grid")return;
+ const t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.isContentEditable))return;
+ if(e.key==="ArrowLeft")navPop(-1);else if(e.key==="ArrowRight")navPop(1);});
+(function(){let tx=null,ty=null;const pop=$("#pop");if(!pop)return;
+ pop.addEventListener("touchstart",e=>{const t=e.changedTouches[0];tx=t.clientX;ty=t.clientY;},{passive:true});
+ pop.addEventListener("touchend",e=>{if(tx===null||exEditing)return;const t=e.changedTouches[0];
+  const dx=t.clientX-tx,dy=t.clientY-ty;tx=ty=null;
+  if(Math.abs(dx)>56&&Math.abs(dx)>Math.abs(dy)*1.6)navPop(dx<0?1:-1);},{passive:true});})();
 
 /* 句型可編輯：名稱/公式/範例可改、範例新增/刪除，雲端保存（教室分流同課文） */
 const PAT_CLOUD="/book7unit"+U.n+"Patterns"+ROOM_SUFFIX+".json";

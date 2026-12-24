@@ -107,6 +107,9 @@ span.tok{cursor:pointer;border-radius:7px;padding:1px 3px}span.tok:hover,span.to
 #pop .exedit label{display:block;font-weight:800;color:var(--dark);margin:8px 0 4px;font-size:14px}
 #pop .exedit input[type=text]{width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:9px 11px;border-radius:10px;border:1.5px solid var(--c2);background:#fff;color:var(--dark)}
 #pop .exmsg{margin-top:8px}
+#pop .popnav{position:sticky;bottom:-1px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:10px 2px 2px;background:#fff}
+#pop .popnav button{min-height:46px;padding:8px 20px;border-radius:999px;font-size:17px;font-weight:800;margin:0;flex:1;max-width:210px}
+#pop .popcount{color:var(--muted);font-size:14px;font-weight:700;white-space:nowrap}
 #pop .x{position:absolute;top:12px;right:12px;width:44px;height:44px;padding:0;margin:0;border-radius:50%;font-size:22px;line-height:1}.score{font-weight:800;color:var(--dark);font-size:18px}.ordmeta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto}.ordmeta .score,#qTitle{background:var(--c1);border:1.5px solid var(--c2);border-radius:999px;padding:5px 16px;font-weight:800;color:var(--dark);font-size:18px;margin:0;line-height:1.4;white-space:nowrap}#order .task-btns{margin-left:0}
 @media (max-width:640px){
 main{padding:10px 10px 48px}
@@ -132,6 +135,7 @@ button.tok{font-size:17px;padding:7px 14px}
 #pop .ex .g{font-size:21px}
 #pop .ex .z{font-size:17px}
 #pop .x{top:10px;right:10px;width:42px;height:42px;font-size:20px}
+#pop .popnav{gap:8px;padding-top:8px}#pop .popnav button{min-height:44px;padding:7px 10px;font-size:16px}
 }
 /* ===== Muse 版設計移植（2026-12-22）：hero 卡片/襯線標題/區塊標籤/白卡片/粉嫩色票 ===== */
 :root{--serif:"Noto Serif TC","Songti TC",serif;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
@@ -465,6 +469,7 @@ section{margin:30px 0 0}
 <div class="badge2" id="popbadge"></div><div class="word" id="popword"></div>
 <div id="popbody"><div class="noimg">載入中…</div></div>
 <div class="ex"><div class="exhead"><div class="lab">例句<span class="small" id="popExMark"></span></div><button id="popExEditBtn" onclick="toggleExampleEdit()">編輯例句</button><button onclick="resetExample()">還原預設</button></div><div class="g" id="popExG"></div><div class="z" id="popExZ"></div><div class="exedit" id="popExEdit" style="display:none"></div><p class="small exmsg" id="popExMsg"></p></div>
+<div class="popnav"><button type="button" onclick="navPop(-1)" aria-label="上一個詞彙">‹ 上一個</button><span class="popcount" id="popCount"></span><button type="button" onclick="navPop(1)" aria-label="下一個詞彙">下一個 ›</button></div>
 </div></div>
 <script>
 const U={"n": 2, "title": "菜市場的食物", "video": "1D0RMk4oil7s_4KTNBghPHK7Hdw0A9AK3", "start": 235, "times": [245.1, 250.7, 264.2, 274.2, 283.1, 292.6, 300.2, 313.0], "lesson": [["菜市場 東西 各式各樣，", "菜市場有各式各樣的東西，"], ["今天 雞肉 香菇 蛋 番茄", "今天雞肉、香菇、蛋、番茄、"], ["洋蔥 牛肉 我們兩個 想 買。", "洋蔥和牛肉，我們要買。"], ["雞肉 香菇 買，晚上 香菇雞湯 煮 可以。", "買雞肉和香菇，晚上可以煮香菇雞湯。"], ["番茄 蛋 買，番茄 蛋 炒 可以。", "買番茄和蛋，可以炒番茄和蛋。"], ["牛肉 洋蔥 買，洋蔥 牛肉 準備 炒。", "買牛肉和洋蔥，準備炒洋蔥和牛肉。"], ["早上 去 菜市場 菜 買++，", "早上去菜市場買菜，"], ["晚上 我們 大吃一頓 可以！", "晚上我們就可以大吃一頓！"]], "vocab": ["東西", "雞肉", "香菇", "湯", "香菇雞湯", "蛋", "番茄", "洋蔥", "切洋蔥", "牛肉", "牛", "煮", "炒", "準備", "大吃一頓", "午餐", "番茄牛肉湯", "今天", "想", "晚上", "可以", "早上"], "patterns": [["食材＋買，菜名＋煮／炒＋可以", [["雞肉 香菇 買，晚上 香菇雞湯 煮 可以。", "買雞肉和香菇，晚上可以煮香菇雞湯。"], ["番茄 蛋 買，番茄 蛋 炒 可以。", "買番茄和蛋，可以炒番茄和蛋。"]]], ["食材＋我們＋想＋買", [["今天 雞肉 香菇 我們兩個 想 買。", "今天我們要買雞肉和香菇。"], ["牛肉 洋蔥 買，洋蔥 牛肉 準備 炒。", "買牛肉和洋蔥，準備炒洋蔥和牛肉。"]]]], "slots": [["對話練習一", "看圖回答問題：姊姊吃什麼？爸爸買什麼？午餐有什麼？哥哥煮什麼湯？", [["問：姊姊 吃 什麼？／姊姊在吃什麼？", "答：姊姊 吃 洋蔥炒牛肉。／姊姊在吃洋蔥炒牛肉。"], ["爸爸 買 什麼？／爸爸買了什麼？", "爸爸 香菇 雞肉 買。／爸爸買了香菇和雞肉。"], ["午餐 有 什麼？／午餐有哪些東西？", "午餐 番茄炒蛋 有。／午餐有番茄炒蛋。"], ["哥哥 現在 湯 煮 什麼？／哥哥現在在煮什麼湯？", "哥哥 現在 番茄牛肉湯 煮。／哥哥現在在煮番茄牛肉湯。"]]], ["對話練習二", "請根據情境，用手語回答問題：今天晚上吃什麼？你喜歡什麼菜？", [["問：今天 晚上 吃 什麼？／今天晚上吃什麼？", "答：今天 晚上 吃 魚 豬肉 香菇雞湯 番茄炒蛋 洋蔥炒牛肉。／今天晚上吃魚、豬肉、香菇雞湯、番茄炒蛋、洋蔥炒牛肉。"], ["菜 你 喜歡 什麼？／你喜歡什麼菜？", "洋蔥炒牛肉 我 喜歡。／我喜歡洋蔥炒牛肉。"]]], ["看圖說故事", "早上去菜市場買雞肉、香菇、蛋、番茄、洋蔥和牛肉，晚上大吃一頓。", [["今天 想 買 什麼？", "雞肉 香菇 蛋 番茄 洋蔥 牛肉 想 買。"], ["晚上 做 什麼？", "晚上 我們 大吃一頓 可以！"]]]], "task_title": "今天買什麼菜", "cats": [["主菜食材", ["雞肉", "牛肉"]], ["配菜一", ["香菇", "洋蔥", "番茄", "蛋"]], ["配菜二", ["蛋", "番茄", "洋蔥", "香菇"]], ["另外買的", ["水果", "魚", "肉", "菜"]], ["烹調方式", ["煮", "炒"]], ["菜名", ["香菇雞湯", "番茄炒蛋", "洋蔥炒牛肉", "番茄牛肉湯"]], ["買菜時間", ["今天", "明天", "星期六"]], ["一起買的人", ["媽媽", "爸爸", "哥哥", "姊姊"]], ["晚上感覺", ["大吃一頓", "開心", "幸福"]]], "script": [["我", "{6} {7} 我們 去 菜市場。", "{6}我和{7}去菜市場。"], ["媽媽", "菜市場 東西 各式各樣，今天 買 什麼？", "菜市場東西各式各樣，今天買什麼？"], ["我", "{0} {1} {2} 我們 想 買，{3} 也 買。", "我們想買{0}、{1}和{2}，也買{3}。"], ["媽媽", "好，晚上 {5} {4} 可以。", "好，晚上可以{4}{5}。"], ["我", "{5} 我 喜歡 很。", "我很喜歡{5}。"], ["媽媽", "早上 菜 買++，晚上 準備 {4}。", "早上買很多菜，晚上準備{4}。"], ["我", "我 幫忙 切洋蔥，可以？", "我幫忙切洋蔥，可以嗎？"], ["媽媽", "可以，我們 一起 準備。", "可以，我們一起準備。"], ["我", "晚上 {8}！", "晚上{8}！"], ["媽媽", "對，晚上 我們 大吃一頓 可以！", "對，晚上我們就可以大吃一頓！"]], "extra": [["雞肉 香菇 買", "買雞肉和香菇"], ["香菇雞湯 煮 可以", "可以煮香菇雞湯"], ["番茄 蛋 炒 可以", "可以炒番茄和蛋"], ["牛肉 洋蔥 準備 炒", "準備炒洋蔥牛肉"], ["菜市場 東西 各式各樣", "菜市場東西各式各樣"], ["今天 我們 想 買菜", "今天我們想買菜"], ["晚上 大吃一頓 可以", "晚上可以大吃一頓"], ["哥哥 番茄牛肉湯 煮", "哥哥煮番茄牛肉湯"], ["午餐 番茄炒蛋 有", "午餐有番茄炒蛋"], ["爸爸 香菇 雞肉 買", "爸爸買香菇雞肉"], ["姊姊 洋蔥炒牛肉 吃", "姊姊吃洋蔥炒牛肉"], ["早上 去 菜市場 買菜", "早上去菜市場買菜"]], "rules": [{"t": "neq", "c": [1, 2]}, {"t": "allow", "i": 5, "iv": ["香菇雞湯"], "j": 0, "jv": ["雞肉"]}, {"t": "allow", "i": 5, "iv": ["香菇雞湯"], "j": 1, "jv": ["香菇"]}, {"t": "allow", "i": 5, "iv": ["香菇雞湯"], "j": 4, "jv": ["煮"]}, {"t": "allow", "i": 5, "iv": ["番茄炒蛋"], "j": 1, "jv": ["番茄", "蛋"]}, {"t": "allow", "i": 5, "iv": ["番茄炒蛋"], "j": 4, "jv": ["炒"]}, {"t": "allow", "i": 5, "iv": ["洋蔥炒牛肉"], "j": 0, "jv": ["牛肉"]}, {"t": "allow", "i": 5, "iv": ["洋蔥炒牛肉"], "j": 1, "jv": ["洋蔥"]}, {"t": "allow", "i": 5, "iv": ["洋蔥炒牛肉"], "j": 4, "jv": ["炒"]}, {"t": "allow", "i": 5, "iv": ["番茄牛肉湯"], "j": 0, "jv": ["牛肉"]}, {"t": "allow", "i": 5, "iv": ["番茄牛肉湯"], "j": 1, "jv": ["番茄"]}, {"t": "allow", "i": 5, "iv": ["番茄牛肉湯"], "j": 4, "jv": ["煮"]}], "patShort": ["句型一・買食材煮炒", "句型二・想買什麼"], "examples": {"東西": ["菜市場 東西 各式各樣，", "菜市場有各式各樣的東西，"], "雞肉": ["今天 雞肉 香菇 蛋 番茄", "今天雞肉、香菇、蛋、番茄、"], "香菇": ["今天 雞肉 香菇 蛋 番茄", "今天雞肉、香菇、蛋、番茄、"], "湯": ["哥哥 現在 湯 煮 什麼？", "哥哥現在在煮什麼湯？"], "香菇雞湯": ["雞肉 香菇 買，晚上 香菇雞湯 煮 可以。", "買雞肉和香菇，晚上可以煮香菇雞湯。"], "蛋": ["今天 雞肉 香菇 蛋 番茄", "今天雞肉、香菇、蛋、番茄、"], "番茄": ["今天 雞肉 香菇 蛋 番茄", "今天雞肉、香菇、蛋、番茄、"], "洋蔥": ["洋蔥 牛肉 我們兩個 想 買。", "洋蔥和牛肉，我們要買。"], "切洋蔥": ["這 切洋蔥。", "這是切洋蔥。"], "牛肉": ["洋蔥 牛肉 我們兩個 想 買。", "洋蔥和牛肉，我們要買。"], "牛": ["洋蔥 牛肉 我們兩個 想 買。", "洋蔥和牛肉，我們要買。"], "煮": ["雞肉 香菇 買，晚上 香菇雞湯 煮 可以。", "買雞肉和香菇，晚上可以煮香菇雞湯。"], "炒": ["番茄 蛋 買，番茄 蛋 炒 可以。", "買番茄和蛋，可以炒番茄和蛋。"], "準備": ["牛肉 洋蔥 買，洋蔥 牛肉 準備 炒。", "買牛肉和洋蔥，準備炒洋蔥和牛肉。"], "大吃一頓": ["晚上 我們 大吃一頓 可以！", "晚上我們就可以大吃一頓！"], "午餐": ["午餐 番茄炒蛋 有", "午餐有番茄炒蛋"], "番茄牛肉湯": ["哥哥 番茄牛肉湯 煮", "哥哥煮番茄牛肉湯"], "今天": ["今天 雞肉 香菇 蛋 番茄", "今天雞肉、香菇、蛋、番茄、"], "想": ["洋蔥 牛肉 我們兩個 想 買。", "洋蔥和牛肉，我們要買。"], "晚上": ["晚上 我們 大吃一頓 可以！", "晚上我們就可以大吃一頓！"], "可以": ["雞肉 香菇 買，晚上 香菇雞湯 煮 可以。", "買雞肉和香菇，晚上可以煮香菇雞湯。"], "早上": ["早上 去 菜市場 菜 買++，", "早上去菜市場買菜，"]}};
@@ -911,7 +916,7 @@ function resetVocab(){vocabList=[...U.vocab];editVocab=[...U.vocab];vocabDeleted
  renderVocab();if(vocabEditing)renderVocabEdit("已還原預設詞彙・保存到雲端中…");
  saveVocabCloud("已還原預設詞彙");}
 renderVocab();loadVocabCloud();
-function closePop(){$("#pop").style.display="none";}
+function closePop(){popSeq++;exEditing=false;$("#pop").style.display="none";}
 function defaultExampleOf(w){if(U.examples[w])return U.examples[w];
  const s=lessonList.find(s=>s.g.split(/\s+/).some(t=>t.replace(/[，。！？、：；「」『』…]/g,"")===w))||lessonList.find(s=>s.g.includes(w));
  return s?[s.g,s.z]:["我 "+w+"。","我"+w+"。"];}
@@ -976,7 +981,7 @@ async function resetExample(){if(!popWord)return;const w=popWord;
  exMsg="保存到雲端中…";renderExample(w);
  await syncExamples("已還原預設例句（雲端）✓");}
 loadExamplesCloud();
-let popWord="";
+let popWord="",popIdx=-1,popSeq=0;
 function popTools(w){popWord=w;return '<div class="imgtools"><label class="imgbtn">更換圖片<input type="file" accept="image/*" hidden onchange="uploadVocabImg(this)"></label><span class="small" id="popImgMsg"></span></div>';}
 async function uploadVocabImg(inp){const f=inp.files[0];inp.value="";if(!f||!popWord)return;
  const w=popWord,msg=$("#popImgMsg");if(msg)msg.textContent="上傳中…";
@@ -990,12 +995,29 @@ async function uploadVocabImg(inp){const f=inp.files[0];inp.value="";if(!f||!pop
   const m2=$("#popImgMsg");if(m2)m2.textContent="已存到雲端 ✓";
   renderVocab();
  }catch(e){const m2=$("#popImgMsg");if(m2)m2.textContent="失敗："+e.message+"，請再試一次";}}
-async function showVocab(w,src){$("#popbadge").textContent="第7冊第"+U.n+"單元";
- $("#popword").textContent=w;popWord=w;exEditing=false;exMsg="";renderExample(w);
- $("#popbody").innerHTML=(src?'<img src="'+src+'" alt="'+w+'">':'<div class="noimg">載入中…</div>')+popTools(w);
- $("#pop").style.display="grid";
+async function showVocab(w,src){const seq=++popSeq;
+ $("#popbadge").textContent="第7冊第"+U.n+"單元";
+ $("#popword").textContent=w;popWord=w;popIdx=vocabList.indexOf(w);exEditing=false;exMsg="";renderExample(w);
+ const pc=$("#popCount");if(pc)pc.textContent=popIdx>=0?("第 "+(popIdx+1)+" / "+vocabList.length+" 個"):"";
+ $("#popbody").innerHTML=(src?'<img src="'+src+'" alt="'+vEsc(w)+'">':'<div class="noimg">載入中…</div>')+popTools(w);
+ $("#pop").style.display="grid";const bx=$("#pop .box");if(bx)bx.scrollTop=0;
  if(!src){try{src=await vocabImg(w);}catch(_ ){src=null;}
-  $("#popbody").innerHTML=(src?'<img src="'+src+'" alt="'+w+'">':'<div class="noimg">尚無圖片</div>')+popTools(w);}}
+  if(seq!==popSeq||popWord!==w)return;
+  $("#popbody").innerHTML=(src?'<img src="'+src+'" alt="'+vEsc(w)+'">':'<div class="noimg">尚無圖片</div>')+popTools(w);}}
+function navPop(d){if(!vocabList.length)return;
+ if(exEditing){const gi=$("#popExGIn");if(gi&&gi.value.trim())saveExample(true);else exEditing=false;}
+ const cur=vocabList.indexOf(popWord);
+ const i=cur<0?(d>0?0:vocabList.length-1):(cur+d+vocabList.length)%vocabList.length;
+ const card=$$("#vocabGrid .card")[i];
+ showVocab(vocabList[i],card?card.dataset.src:undefined);}
+document.addEventListener("keydown",e=>{if($("#pop").style.display!=="grid")return;
+ const t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.isContentEditable))return;
+ if(e.key==="ArrowLeft")navPop(-1);else if(e.key==="ArrowRight")navPop(1);});
+(function(){let tx=null,ty=null;const pop=$("#pop");if(!pop)return;
+ pop.addEventListener("touchstart",e=>{const t=e.changedTouches[0];tx=t.clientX;ty=t.clientY;},{passive:true});
+ pop.addEventListener("touchend",e=>{if(tx===null||exEditing)return;const t=e.changedTouches[0];
+  const dx=t.clientX-tx,dy=t.clientY-ty;tx=ty=null;
+  if(Math.abs(dx)>56&&Math.abs(dx)>Math.abs(dy)*1.6)navPop(dx<0?1:-1);},{passive:true});})();
 
 /* 句型可編輯：名稱/公式/範例可改、範例新增/刪除，雲端保存（教室分流同課文） */
 const PAT_CLOUD="/book7unit"+U.n+"Patterns"+ROOM_SUFFIX+".json";
