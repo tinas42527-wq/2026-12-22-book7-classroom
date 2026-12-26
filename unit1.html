@@ -716,19 +716,19 @@ html body #lesson .lesson-head{display:flex!important;flex-wrap:wrap!important;a
 html body #lesson .lesson-head .sec-head{flex:0 0 auto!important;margin:0!important}
 html body #lesson .lesson-head .sec-head h2{margin:0!important;line-height:1.15!important;white-space:nowrap!important}
 html body #lesson .lesson-btns{flex:0 1 auto!important;display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:5px!important;margin-left:auto!important}
-html body #lesson .lesson-btns button{flex:0 1 auto!important;width:auto!important;min-width:0!important;height:34px!important;min-height:34px!important;padding:0 12px!important;margin:0!important;font-size:13.5px!important;line-height:1!important;white-space:nowrap!important}
+html body #lesson .lesson-btns button{flex:0 1 auto!important;width:auto!important;min-width:0!important;height:34px!important;min-height:34px!important;padding:0 14px!important;margin:0!important;box-sizing:border-box!important;border-width:1px!important;border-radius:999px!important;font-size:14px!important;font-weight:700!important;line-height:1!important;white-space:nowrap!important}
 html body #lesson #lessonMark{order:3!important;flex:0 0 auto!important}
 html body #lesson #lessonMsg{order:4!important;flex:1 1 auto!important;text-align:right!important}
 html body #lesson #lessonMark:empty,html body #lesson #lessonMsg:empty{display:none!important}
 html body #video .vid-btns .vid-btn:not(.is-on),html body #video a.drive-in-ph .vid-btn,html body #lesson .lesson-btns button:not(.is-on):not(.is-done){background:linear-gradient(135deg,#ffffff,color-mix(in srgb,var(--accent,#7c5cbf) 7%,#fff))!important;border:1px solid var(--ub)!important;color:var(--navy)!important;font-weight:700!important;box-shadow:none!important}
 html body #video .vid-btns .vid-btn.is-on,html body #lesson .lesson-btns button.is-on,html body #lesson .lesson-btns button.is-done{background:linear-gradient(135deg,color-mix(in srgb,var(--accent,#7c5cbf) 72%,#333876),var(--accent,#7c5cbf))!important;border:1px solid color-mix(in srgb,var(--accent,#7c5cbf) 72%,#333876)!important;color:#fff!important;font-weight:800!important;box-shadow:inset 0 -3px 0 color-mix(in srgb,var(--accent,#7c5cbf) 55%,#333876),0 3px 10px rgba(85,101,124,.18)!important}
 /* 單元1開關式：中文翻譯/編輯課文用開關（開=顯示中文/編輯中），還原預設維持按鈕 */
-html body #lesson .lesson-btns button.u1-switch{display:inline-flex!important;align-items:center!important;gap:6px!important;padding:0 10px!important}
+html body #lesson .lesson-btns button.u1-switch{display:inline-flex!important;align-items:center!important;gap:6px!important;padding:0 14px!important}
 html body #lesson .u1-sw-track{flex:0 0 auto!important;width:36px!important;height:20px!important;border-radius:999px!important;background:linear-gradient(135deg,#ddd6ef,#cfc6e8)!important;position:relative!important;transition:background .18s!important;box-shadow:inset 0 1px 3px rgba(51,56,118,.22)!important}
 html body #lesson .u1-sw-knob{position:absolute!important;top:2px!important;left:2px!important;width:16px!important;height:16px!important;border-radius:50%!important;background:#fff!important;box-shadow:0 1px 4px rgba(51,56,118,.35)!important;transition:transform .18s!important}
 html body #lesson button.u1-switch[aria-checked="true"] .u1-sw-track{background:linear-gradient(135deg,color-mix(in srgb,var(--accent,#7c5cbf) 72%,#333876),var(--accent,#7c5cbf))!important}
 html body #lesson button.u1-switch[aria-checked="true"] .u1-sw-knob{transform:translateX(16px)!important}
-html body #lesson .u1-sw-state{font-weight:800!important;color:var(--navy)!important}
+html body #lesson .u1-sw-state{font-weight:700!important;color:var(--navy)!important}
 html body #lesson button.u1-switch[aria-checked="false"] .u1-sw-state{color:#8a90a8!important}
 /* 單元1詞彙：編輯詞彙/還原預設與「手語詞彙」標題同一橫列（訊息/已修改標記落到第二列） */
 html body #vocab .vocab-head{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:6px 8px!important;margin-bottom:10px!important}
@@ -740,13 +740,13 @@ html body #vocab #vocabMark{order:3!important;flex:0 0 auto!important}
 html body #vocab #vocabMsg{order:4!important;flex:1 1 auto!important;text-align:right!important}
 html body #vocab #vocabMark:empty,html body #vocab #vocabMsg:empty{display:none!important}
 html body.proj-big #lesson .lesson-head{flex-wrap:wrap!important}
-html body.proj-big #lesson .lesson-btns button{height:36px!important;min-height:36px!important;font-size:14.5px!important}
+html body.proj-big #lesson .lesson-btns button{height:34px!important;min-height:34px!important;padding:0 14px!important;font-size:14px!important}
 html body.proj-big #vocab .vocab-head{flex-wrap:wrap!important}
 html body.proj-big #vocab .vocab-btns button{height:36px!important;min-height:36px!important;font-size:14.5px!important}
 @media(max-width:640px){
 html body #video .vid-btns .vid-btn,html body #video a.drive-in-ph .vid-btn{height:32px!important;min-height:32px!important;padding:0 11px!important;font-size:13.5px!important}
-html body #lesson .lesson-btns button{height:32px!important;min-height:32px!important;padding:0 9px!important;font-size:13px!important}
-html body #lesson .lesson-btns button.u1-switch{gap:5px!important;padding:0 8px!important}
+html body #lesson .lesson-btns button,html body.proj-big #lesson .lesson-btns button{height:32px!important;min-height:32px!important;padding:0 11px!important;font-size:13.5px!important}
+html body #lesson .lesson-btns button.u1-switch{gap:5px!important;padding:0 11px!important}
 html body #lesson .u1-sw-track{width:32px!important;height:18px!important}
 html body #lesson .u1-sw-knob{width:14px!important;height:14px!important}
 html body #lesson button.u1-switch[aria-checked="true"] .u1-sw-knob{transform:translateX(14px)!important}
@@ -757,8 +757,8 @@ html body #video .vid-btns .vid-btn,html body #video a.drive-in-ph .vid-btn{padd
 html body #lesson .lesson-head{gap:6px!important}
 html body #lesson .lesson-head .sec-head h2{font-size:24px!important}
 html body #lesson .lesson-btns{gap:4px!important}
-html body #lesson .lesson-btns button{padding:0 7px!important;font-size:12px!important}
-html body #lesson .lesson-btns button.u1-switch{gap:4px!important;padding:0 6px!important}
+html body #lesson .lesson-btns button,html body.proj-big #lesson .lesson-btns button{height:32px!important;min-height:32px!important;padding:0 9px!important;font-size:12.5px!important}
+html body #lesson .lesson-btns button.u1-switch{gap:4px!important;padding:0 9px!important}
 html body #lesson .u1-sw-track{width:28px!important;height:16px!important}
 html body #lesson .u1-sw-knob{width:12px!important;height:12px!important}
 html body #lesson button.u1-switch[aria-checked="true"] .u1-sw-knob{transform:translateX(12px)!important}
@@ -769,7 +769,8 @@ html body #vocab .vocab-btns button{padding:0 7px!important;font-size:12px!impor
 }
 @media(max-width:340px){
 html body #lesson .lesson-head .sec-head h2{font-size:22px!important}
-html body #lesson .lesson-btns button{padding:0 6px!important;font-size:11.5px!important}
+html body #lesson .lesson-btns button,html body.proj-big #lesson .lesson-btns button{height:32px!important;min-height:32px!important;padding:0 9px!important;font-size:12.5px!important}
+html body #lesson .lesson-btns button.u1-switch{gap:4px!important;padding:0 9px!important}
 html body #vocab .vocab-head .sec-head h2{font-size:22px!important}
 html body #vocab .vocab-btns button{padding:0 6px!important;font-size:11.5px!important}
 }
