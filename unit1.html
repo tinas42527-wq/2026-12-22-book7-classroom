@@ -698,6 +698,17 @@ body #dlgPop .popnav button,body #slotPop .popnav button,body #pop .popnav butto
  min-height:33px!important;height:33px!important;padding-top:3px!important;padding-bottom:3px!important}
 body button.x,body #pop .x,body #sentPop .x,body #vidPop .x,body #dlgPop .x,body #slotPop .x{
  width:30px!important;height:30px!important;min-height:30px!important;padding:0!important;line-height:1!important}
+/* 單元1任務卡對話選項（2026-12-26 使用者截圖：這也要修正）：
+   類別選項與上方隨機/還原/編輯按鈕統一 27px，上下不再過寬。 */
+body #task .cat{padding:10px 12px!important;margin:0 0 9px!important;line-height:1.35!important}
+body #task .cat b{font-size:16px!important;line-height:1.25!important}
+body #task .cat button,body #task .task-btns button{
+ height:27px!important;min-height:27px!important;padding:0 12px!important;margin:2px 3px!important;
+ font-size:14px!important;line-height:1!important;box-sizing:border-box!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;vertical-align:middle!important}
+body #task .task-btns{gap:5px!important}
+body.proj-big #task .cat button,body.proj-big #task .task-btns button{
+ height:32px!important;min-height:32px!important;font-size:16px!important}
 body.proj-big button,body.proj-big .btn,body.proj-big .chips button{min-height:34px!important}
 body.proj-big button.tok{min-height:36px!important;padding-top:5px!important;padding-bottom:5px!important}
 @media(max-width:640px){
