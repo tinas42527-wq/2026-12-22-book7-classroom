@@ -687,6 +687,29 @@ body.proj-big #pop .box .ex .z{font-size:16px}
 .hero-card h1{margin:0 0 5px!important}
 }
 
+button.edit-switch{display:inline-flex!important;align-items:center!important;gap:6px!important;white-space:nowrap!important}
+button.edit-switch .es-track{flex:0 0 auto!important;width:36px!important;height:20px!important;border-radius:999px!important;background:linear-gradient(135deg,#ddd6ef,#cfc6e8)!important;position:relative!important;transition:background .18s!important;box-shadow:inset 0 1px 3px rgba(51,56,118,.22)!important}
+button.edit-switch .es-knob{position:absolute!important;top:2px!important;left:2px!important;width:16px!important;height:16px!important;border-radius:50%!important;background:#fff!important;box-shadow:0 1px 4px rgba(51,56,118,.35)!important;transition:transform .18s!important}
+button.edit-switch[aria-checked="true"] .es-track{background:linear-gradient(135deg,color-mix(in srgb,var(--accent,#7c5cbf) 72%,#333876),var(--accent,#7c5cbf))!important}
+button.edit-switch[aria-checked="true"] .es-knob{transform:translateX(16px)!important}
+button.edit-switch .es-state{font-weight:800!important;color:var(--navy,#333876)!important}
+button.edit-switch[aria-checked="false"] .es-state{color:#8a90a8!important}
+@media(max-width:640px){
+button.edit-switch{gap:5px!important}
+button.edit-switch .es-track{width:32px!important;height:18px!important}
+button.edit-switch .es-knob{width:14px!important;height:14px!important}
+button.edit-switch[aria-checked="true"] .es-knob{transform:translateX(14px)!important}
+#act .patbtns button.edit-switch,#act .qtools button.edit-switch,#pop .exhead button.edit-switch{gap:4px!important;padding:0 6px!important}
+#act .patbtns button.edit-switch .es-track,#act .qtools button.edit-switch .es-track,#pop .exhead button.edit-switch .es-track{width:28px!important;height:16px!important}
+#act .patbtns button.edit-switch .es-knob,#act .qtools button.edit-switch .es-knob,#pop .exhead button.edit-switch .es-knob{width:12px!important;height:12px!important}
+#act .patbtns button.edit-switch[aria-checked="true"] .es-knob,#act .qtools button.edit-switch[aria-checked="true"] .es-knob,#pop .exhead button.edit-switch[aria-checked="true"] .es-knob{transform:translateX(12px)!important}
+}
+@media(max-width:380px){
+button.edit-switch .es-track{width:28px!important;height:16px!important}
+button.edit-switch .es-knob{width:12px!important;height:12px!important}
+button.edit-switch[aria-checked="true"] .es-knob{transform:translateX(12px)!important}
+}
+
 /* unit3 format unified with unit1 */
 html body .hero-wrap{max-width:880px!important;margin:12px auto 0!important;padding:0 14px!important;box-sizing:border-box!important}
 html body .hero{border-radius:18px!important;overflow:hidden!important}
@@ -720,28 +743,28 @@ html body nav a,html body nav button.proj-btn{height:34px!important;min-height:3
 <div class="hero-meta"><span id="lessonCount">課文 12 句</span><span>詞彙 17 個</span><span>教育部影片</span><span>語序練習 20 題</span><span>句型：多少錢／給錢找錢</span></div></div></header>
 <nav><a class="home" href="index.html">← 回入口網站</a><a href="#video">課文影片</a><a href="#lesson">課文</a><a href="#vocab">手語詞彙</a><a href="#act">綜合活動</a><a href="#order">語序練習</a><a href="#task">任務卡</a></nav>
 <main>
-<section id="video"><div class="sec-head"><h2>課文影片</h2><span class="en">MOE Video</span></div><p class="sec-desc">教育部第 7 冊第 3 單元影片，點按鈕彈窗播放，關閉回到原處。「觀看課文影片」從課文段開始，跳過前面的詞彙教學；「從頭播放」從最前面播，包含詞彙教學。下方課文每一句右邊也有播放鈕，只播那一句，播完會自動停。</p>
+<section id="video"><div class="sec-head"><h2>課文影片</h2></div><p class="sec-desc">教育部第 7 冊第 3 單元影片，點按鈕彈窗播放，關閉回到原處。「觀看課文影片」從課文段開始，跳過前面的詞彙教學；「從頭播放」從最前面播，包含詞彙教學。下方課文每一句右邊也有播放鈕，只播那一句，播完會自動停。</p>
 <div class="vwrap" id="vwrap"><div class="vph">點下方按鈕，影片會彈窗播放<br>關閉後回到原處<a class="drive-in-ph" href="https://drive.google.com/file/d/10qsdgiVQmfUEPm1mgUePJOJay85CYgrt/view" target="_blank" rel="noopener"><button type="button" class="vid-btn">在 Google Drive 開啟</button></a></div></div>
 <div class="vid-btns"><button class="primary vid-btn" onclick="openVidPop('lesson')">▶ 觀看課文影片</button>
 <button class="vid-btn" onclick="openVidPop('start')">▶ 從頭播放（含詞彙教學）</button></div>
 <div id="vpanel"></div><p class="small">逐句播放：點課文每句右邊的「▶ 影片」，彈窗只播那一句、播完自動停，彈窗裡可上一句／下一句／重播（Drive 預覽不會自動播放，載入後請按播放鍵）。</p></section>
-<section id="lesson"><div class="task-head"><div class="sec-head"><h2>課文</h2><span class="en">Lesson Text</span></div><span class="small" id="lessonMark"></span>
+<section id="lesson"><div class="task-head"><div class="sec-head"><h2>課文</h2></div><span class="small" id="lessonMark"></span>
 <div class="task-btns"><button class="primary" id="hideBtn" onclick="toggleZh()">隱藏中文翻譯</button>
-<button id="lessonEditBtn" onclick="toggleLessonEdit()">編輯課文</button>
+<button id="lessonEditBtn" class="edit-switch" role="switch" aria-checked="false" aria-label="編輯課文開關，目前未編輯" onclick="toggleLessonEdit()"><span class="es-lab">編輯</span><span class="es-track" aria-hidden="true"><span class="es-knob"></span></span><span class="es-state">關</span></button>
 <button onclick="resetLesson()">還原預設</button><span class="small" id="lessonMsg"></span></div></div>
 <p class="small">老師可編輯課文（逐句改手語語序與中文、新增或刪除句子），自動保存到雲端，其他裝置重新整理就會看到；用 ?room= 分流時各教室課文獨立保存。影片時間依句序對應，新增的句子沒有對應影片時間。</p>
 <div id="lessonBox"></div></section>
-<section id="vocab"><div class="task-head"><div class="sec-head"><h2>手語詞彙</h2><span class="en">Vocabulary</span></div><span class="small" id="vocabMark"></span>
-<div class="task-btns"><button id="vocabEditBtn" onclick="toggleVocabEdit()">編輯詞彙</button>
+<section id="vocab"><div class="task-head"><div class="sec-head"><h2>手語詞彙</h2></div><span class="small" id="vocabMark"></span>
+<div class="task-btns"><button id="vocabEditBtn" class="edit-switch" role="switch" aria-checked="false" aria-label="編輯詞彙開關，目前未編輯" onclick="toggleVocabEdit()"><span class="es-lab">編輯詞彙</span><span class="es-track" aria-hidden="true"><span class="es-knob"></span></span><span class="es-state">關</span></button>
 <button onclick="resetVocab()">還原預設</button><span class="small" id="vocabMsg"></span></div></div>
 <p class="small">圖片來自學習網站共用雲端，捲到才載入；點圖放大投影。老師可編輯詞彙（改名、新增、刪除、排序），自動保存到雲端，其他裝置重新整理就會看到；用 ?room= 分流時各教室詞彙獨立保存（圖片共用）。</p>
 <div id="vocabEdit" style="display:none"></div>
 <div class="grid" id="vocabGrid"></div></section>
-<section id="act"><div class="sec-head"><h2>綜合活動</h2><span class="en">Practice</span></div><p class="small act-intro">句型與練習題可編輯，自動雲端保存；各教室獨立。</p><button type="button" class="primary actpop-start" onclick="openActPopStart(event)">▶ 彈窗上課</button><div class="chips patbtns" id="patternBtns"></div><div id="patterns"></div>
+<section id="act"><div class="sec-head"><h2>綜合活動</h2></div><p class="small act-intro">句型與練習題可編輯，自動雲端保存；各教室獨立。</p><button type="button" class="primary actpop-start" onclick="openActPopStart(event)">▶ 彈窗上課</button><div class="chips patbtns" id="patternBtns"></div><div id="patterns"></div>
 <div class="chips" id="slotBtns"></div><div id="slotBox"></div></section>
-<section id="order"><div class="task-head"><div class="sec-head"><h2>手語語序練習</h2><span class="en">Word Order</span></div>
+<section id="order"><div class="task-head"><div class="sec-head"><h2>手語語序練習</h2></div>
 <div class="ordmeta"><span id="qTitle"></span><span class="score" id="score"></span></div>
-<div class="task-btns"><button id="orderEditBtn" onclick="toggleOrderEdit()">編輯本題答案</button>
+<div class="task-btns"><button id="orderEditBtn" class="edit-switch" role="switch" aria-checked="false" aria-label="編輯本題答案開關，目前未編輯" onclick="toggleOrderEdit()"><span class="es-lab">編輯答案</span><span class="es-track" aria-hidden="true"><span class="es-knob"></span></span><span class="es-state">關</span></button>
 <button onclick="resetOrderQ()">還原預設</button></div></div>
 <p>看中文句子，把詞彙卡拖進答案框（或點一下）排成手語語序。已排進去的卡可以拖曳調整順序，拖回下方或點一下可以拿掉重排。老師可編輯本題中文與正確語序，自動保存到雲端，其他裝置重新整理就會看到；用 ?room= 分流時各教室語序練習獨立保存。</p>
 <div id="qZh" style="font-size:20px;font-weight:700"></div>
@@ -751,11 +774,11 @@ html body nav a,html body nav button.proj-btn{height:34px!important;min-height:3
 <button onclick="resetOrder()">重來</button><button onclick="showAns()">看答案</button>
 <button onclick="moveQ(-1)">上一題</button><button onclick="moveQ(1)">下一題</button></div>
 <div id="orderMsg" style="margin-top:8px;font-weight:700"></div></section>
-<section id="task"><div class="task-head"><div class="sec-head"><h2>〈問老闆多少錢〉任務卡</h2><span class="en">Role Play</span></div>
+<section id="task"><div class="task-head"><div class="sec-head"><h2>〈問老闆多少錢〉任務卡</h2></div>
 <div class="task-btns"><button class="primary" onclick="randomCats()">隨機換一組</button>
 <button onclick="resetScript()">還原預設劇本</button>
-<button id="editBtn" onclick="toggleEdit()">編輯劇本</button>
-<button id="catEditBtn" onclick="toggleCatEdit()">編輯詞彙</button>
+<button id="editBtn" class="edit-switch" role="switch" aria-checked="false" aria-label="編輯劇本開關，目前未編輯" onclick="toggleEdit()"><span class="es-lab">編輯劇本</span><span class="es-track" aria-hidden="true"><span class="es-knob"></span></span><span class="es-state">關</span></button>
+<button id="catEditBtn" class="edit-switch" role="switch" aria-checked="false" aria-label="編輯詞彙開關，目前未編輯" onclick="toggleCatEdit()"><span class="es-lab">編輯詞彙</span><span class="es-track" aria-hidden="true"><span class="es-knob"></span></span><span class="es-state">關</span></button>
 <button onclick="resetCats()">還原預設詞彙</button><span class="small" id="catMark"></span>
 <span class="small" id="saveMsg"></span></div></div>
 <p class="small">選每一類的選項，對話劇本會即時跟著換；不合邏輯的組合會自動調整（例如從來沒吃過的食物才會說試試、刷卡才要簽名）。任務卡詞彙與劇本可手動修改，自動保存到雲端，其他裝置重新整理就會看到；沒網路時先存在這台裝置。</p>
@@ -786,7 +809,7 @@ html body nav a,html body nav button.proj-btn{height:34px!important;min-height:3
 <button class="x" onclick="closePop()" aria-label="關閉">✕</button>
 <div class="badge2" id="popbadge"></div><div class="word" id="popword"></div>
 <div id="popbody"><div class="noimg">載入中…</div></div>
-<div class="ex"><div class="exhead"><div class="lab">例句<span class="small" id="popExMark"></span></div><button id="popExEditBtn" onclick="toggleExampleEdit()">編輯例句</button><button onclick="resetExample()">還原預設</button></div><div class="g" id="popExG"></div><div class="z" id="popExZ"></div><div class="exedit" id="popExEdit" style="display:none"></div><p class="small exmsg" id="popExMsg"></p></div>
+<div class="ex"><div class="exhead"><div class="lab">例句<span class="small" id="popExMark"></span></div><button id="popExEditBtn" class="edit-switch" role="switch" aria-checked="false" aria-label="編輯例句開關，目前未編輯" onclick="toggleExampleEdit()"><span class="es-lab">編輯</span><span class="es-track" aria-hidden="true"><span class="es-knob"></span></span><span class="es-state">關</span></button><button onclick="resetExample()">還原預設</button></div><div class="g" id="popExG"></div><div class="z" id="popExZ"></div><div class="exedit" id="popExEdit" style="display:none"></div><p class="small exmsg" id="popExMsg"></p></div>
 <div class="popnav"><button type="button" onclick="navPop(-1)" aria-label="上一個詞彙">‹ 上一個</button><span class="popcount" id="popCount"></span><button type="button" onclick="navPop(1)" aria-label="下一個詞彙">下一個 ›</button></div>
 </div></div>
 <script>
@@ -1040,6 +1063,15 @@ document.addEventListener("click",e=>{if(e.target.id==="lb")e.target.style.displ
 /* 對話角色配色：由單元主色衍生五階深淺（底色/徽章/左邊框粗細），整頁同一色系、說話者仍分得清 */
 function roleClass(role,seen){if(!(role in seen)){const pref={"老闆":0,"媽媽":0,"爸爸":0,"客人":1,"家人":1,"妹妹":1,"我":2,"大家":3};const used=Object.values(seen);let i=pref[role];if(i===undefined||used.includes(i)){i=used.length>=5?Object.keys(seen).length%5:0;while(used.length<5&&used.includes(i))i=(i+1)%5;}seen[role]=i;}return "r"+seen[role];}
 
+/* 編輯開關式：開=編輯中、關=未編輯（setEditSwitch 同步滑鈕/文字/aria-checked） */
+function editSwitchHtml(label,on){
+ return '<span class="es-lab">'+label+'</span><span class="es-track" aria-hidden="true"><span class="es-knob"></span></span><span class="es-state">'+(on?"開":"關")+'</span>';}
+function setEditSwitch(btn,label,on,aria){if(!btn)return;
+ btn.classList.add("edit-switch");btn.setAttribute("role","switch");
+ btn.setAttribute("aria-checked",on?"true":"false");
+ btn.setAttribute("aria-label",(aria||label)+"開關，目前"+(on?"編輯中":"未編輯"));
+ btn.innerHTML=editSwitchHtml(label,on);}
+
 /* 單元1：無 hero-tag，教室徽章放進標題卡最上方 */
 showRoomBadge=function(){if(!ROOM||document.querySelector("[data-room-pick]"))return;
  const b=document.createElement("span");b.className="room-badge";b.id="roomBadge";
@@ -1144,7 +1176,7 @@ try{const sv=JSON.parse(localStorage.getItem(LLS)||"null");
 function lessonIsEdited(){return JSON.stringify(lessonList)!==JSON.stringify(DEFAULT_LESSON);}
 function renderLesson(){const lc=$("#lessonCount");if(lc)lc.textContent="課文 "+lessonList.length+" 句";
  const m=$("#lessonMark");if(m)m.textContent=(lessonEditing&&lessonIsEdited())?"（已修改）":"";
- const btn=$("#lessonEditBtn");if(btn)btn.textContent=lessonEditing?"完成編輯":"編輯課文";
+ setEditSwitch($("#lessonEditBtn"),"編輯",lessonEditing,"編輯課文");
  if(!lessonEditing){
   $("#lessonBox").innerHTML='<p class="small">點句子放大看・點詞彙看圖片和例句</p>'+lessonList.map((s,i)=>{
    const vid=i<U.times.length?'<button onclick="playSentence('+i+')">▶ 影片</button>'
@@ -1154,7 +1186,7 @@ function renderLesson(){const lc=$("#lessonCount");if(lc)lc.textContent="課文 
   if(sentPopIdx>=0)renderSentPop();
   if(typeof refreshVidPopText==="function")refreshVidPopText();
   return;}
- $("#lessonBox").innerHTML='<p class="small">編輯模式：全部句子列出，改完按「完成編輯」</p>'+lessonList.map((s,i)=>{
+ $("#lessonBox").innerHTML='<p class="small">編輯模式：全部句子列出，改完把「編輯」開關關閉</p>'+lessonList.map((s,i)=>{
   const vid=i<U.times.length?'<button onclick="playSentence('+i+')">▶ 影片</button>'
    :'<button disabled title="新增的句子沒有對應的影片時間">無影片時間</button>';
   return '<div class="sent"><div style="flex:1">'
@@ -1186,7 +1218,7 @@ async function loadLessonCloud(){try{const d=await roomCloudData(FB+LESSON_CLOUD
 function toggleLessonEdit(){
  if(lessonEditing){/* 完成編輯：先同步欄位（失焦 change 不重繪、不移位按鈕），驗證後一次存檔關閉 */
   document.querySelectorAll("[data-lesson]").forEach(inp=>{const[i,k]=inp.dataset.lesson.split(":");if(lessonList[+i])lessonList[+i][k]=inp.value;});
-  if(lessonList.some(x=>!x.g.trim())){const msg=$("#lessonMsg");if(msg)msg.textContent="手語語序不能空白，請補上再按完成編輯";return;}
+  if(lessonList.some(x=>!x.g.trim())){const msg=$("#lessonMsg");if(msg)msg.textContent="手語語序不能空白，請補上再關閉編輯開關";return;}
   lessonList.forEach(x=>{x.g=x.g.trim();x.z=x.z.trim();});
   lessonEditing=false;renderLesson();saveLesson();return;}
  closeSentPop();if(typeof closeVidPop==="function")closeVidPop();lessonEditing=true;renderLesson();}
@@ -1311,9 +1343,9 @@ function renderVocab(){io.disconnect();
  $("#vocabMark").textContent=(vocabEditing&&vocabIsEdited())?"（已修改）":"";}
 function toggleVocabEdit(){
  if(vocabEditing){if(!saveVocab(true))return; /* 完成編輯即儲存，驗證不過留在編輯 */
-  vocabEditing=false;$("#vocabEditBtn").textContent="編輯詞彙";$("#vocabMark").textContent="";
+  vocabEditing=false;setEditSwitch($("#vocabEditBtn"),"編輯詞彙",false);$("#vocabMark").textContent="";
   $("#vocabEdit").style.display="none";return;}
- vocabEditing=true;$("#vocabEditBtn").textContent="完成編輯";$("#vocabMark").textContent=vocabIsEdited()?"（已修改）":"";
+ vocabEditing=true;setEditSwitch($("#vocabEditBtn"),"編輯詞彙",true);$("#vocabMark").textContent=vocabIsEdited()?"（已修改）":"";
  $("#vocabEdit").style.display="block";editVocab=[...vocabList];renderVocabEdit();}
 function renderVocabEdit(msg){$("#vocabEdit").innerHTML='<div class="ordedit"><b style="color:var(--dark)">編輯本單元詞彙</b>'
  +'<label>詞彙（可改名、← → 移動順序、✕ 刪除）</label><div class="vocrows">'
@@ -1380,7 +1412,7 @@ function renderExample(w){const ex=exampleOf(w);
  $("#popExG").textContent=glossSep(ex[0]);$("#popExZ").textContent=ex[1];
  $("#popExMark").textContent=(exEditing&&exIsEdited(w))?"（已修改）":"";
  $("#popExMsg").textContent=exMsg;
- const btn=$("#popExEditBtn");if(btn)btn.textContent=exEditing?"完成編輯":"編輯例句";
+ setEditSwitch($("#popExEditBtn"),"編輯",exEditing,"編輯例句");
  const box=$("#popExEdit");box.style.display=exEditing?"block":"none";if(!exEditing)box.innerHTML="";
  const _pg=$("#popExGIn"),_pz=$("#popExZIn"),_keep=(_pg&&exEditing)?[_pg.value,_pz?_pz.value:""]:null;
  if(exEditing&&!_keep)box.innerHTML='<label>手語語序例句</label><input type="text" id="popExGIn" value="'+vEsc(ex[0])+'">'
@@ -1475,8 +1507,9 @@ function persistPatterns(){try{localStorage.setItem(PAT_LS,JSON.stringify(patEdi
 function renderPatBtns(){$("#patternBtns").innerHTML=patList.map((p,i)=>
  '<button'+(i===curPat?' class="sel"':"")+' onclick="switchPattern('+i+')">'
  +(PAT_CN[i]||("句型"+(i+1)))+(p.title?"・"+lEsc(p.title):"")+'</button>').join("")
- +'<button class="pat-tool" id="patEditBtn" onclick="togglePatEdit()">'
- +(patEditing?"完成編輯":"編輯句型")+'</button>'
+ +'<button class="pat-tool edit-switch" id="patEditBtn" role="switch" aria-checked="'+(patEditing?"true":"false")
+ +'" aria-label="編輯句型開關，目前'+(patEditing?"編輯中":"未編輯")+'" onclick="togglePatEdit()">'
+ +editSwitchHtml("編輯",patEditing)+'</button>'
  +'<button class="pat-tool" onclick="resetPattern()">還原預設</button>';}
 function renderPattern(i){curPat=i;renderPatBtns();const p=patList[i];
  let h='<div class="task-head"><h3 class="pathead" style="margin:0">'
@@ -1665,7 +1698,7 @@ function renderSlot(i,keepQ){curSlot=i;if(!keepQ){curQ=0;slotEditing=false;slotE
   +'<div class="qnav"><button onclick="slotQ(-1)"'+(curQ===0?' disabled':'')+'>← 上一題</button>'
   +s[2].map((_,j)=>'<button class="qnum'+(j===curQ?' sel':'')+'" onclick="slotQTo('+j+')">'+(j+1)+'</button>').join("")
   +'<button onclick="slotQ(1)"'+(curQ===s[2].length-1?' disabled':'')+'>下一題 →</button></div></div>'
-  +'</div><div class="slotqcol"><div class="qhead"><div class="qcount">第 '+(curQ+1)+' / '+s[2].length+' 題'+((slotEditing&&q.edited)?'（已修改）':'')+'</div><div class="qtools"><button onclick="toggleSlotEdit()">'+(slotEditing?'完成編輯':'編輯本題')+'</button>'
+  +'</div><div class="slotqcol"><div class="qhead"><div class="qcount">第 '+(curQ+1)+' / '+s[2].length+' 題'+((slotEditing&&q.edited)?'（已修改）':'')+'</div><div class="qtools"><button class="edit-switch" role="switch" aria-checked="'+(slotEditing?'true':'false')+'" aria-label="編輯本題開關，目前'+(slotEditing?'編輯中':'未編輯')+'" onclick="toggleSlotEdit()">'+editSwitchHtml("編輯",slotEditing)+'</button>'
   +'<button onclick="resetSlotQ()">還原預設</button></div></div>'
   +(slotEditing?slotEditHtml():'')
   +'<div class="qa'+(slotEditing?'':' slotclick')+'" onclick="openSlotPop(event)"><div class="q">'+qaHtml(q.qg,q.qz)+'</div><button onclick="toggleSlotAns(this)">看答案</button><div class="a">'+qaHtml(q.ag,q.az)+'</div></div>'
@@ -1883,9 +1916,9 @@ function showAns(){$("#orderMsg").textContent="答案："+glossSep(QUESTIONS[qi]
 function moveQ(d){qi=(qi+d+QUESTIONS.length)%QUESTIONS.length;renderQ();}
 function toggleOrderEdit(){
  if(orderEditing){if(!saveOrderQ(true))return; /* 完成編輯即儲存，驗證不過留在編輯 */
-  orderEditing=false;$("#orderEditBtn").textContent="編輯本題答案";$("#qTitle").textContent="第 "+(qi+1)+" / "+QUESTIONS.length+" 題";
+  orderEditing=false;setEditSwitch($("#orderEditBtn"),"編輯答案",false,"編輯本題答案");$("#qTitle").textContent="第 "+(qi+1)+" / "+QUESTIONS.length+" 題";
   $("#orderEdit").style.display="none";return;}
- orderEditing=true;$("#orderEditBtn").textContent="完成編輯";$("#qTitle").textContent="第 "+(qi+1)+" / "+QUESTIONS.length+" 題"+(validQ(orderEdited[qi])?"（已修改）":"");
+ orderEditing=true;setEditSwitch($("#orderEditBtn"),"編輯答案",true,"編輯本題答案");$("#qTitle").textContent="第 "+(qi+1)+" / "+QUESTIONS.length+" 題"+(validQ(orderEdited[qi])?"（已修改）":"");
  $("#orderEdit").style.display="block";editToks=[...QUESTIONS[qi].toks];renderOrderEdit();}
 function renderOrderEdit(){const q=QUESTIONS[qi];
  $("#orderEdit").innerHTML='<div class="ordedit"><b style="color:var(--dark)">編輯第 '+(qi+1)+' 題答案</b>'
@@ -1908,7 +1941,7 @@ function moveEditTok(k,d){syncEditToks();const j=k+d;if(j<0||j>=editToks.length)
 function delEditTok(k){syncEditToks();editToks.splice(k,1);renderOrderEdit();}
 function addEditTok(){syncEditToks();const v=$("#ordNewTok").value.trim();if(!v)return;
  editToks.push(...v.split(/\s+/).filter(Boolean));renderOrderEdit();}
-function closeOrderEdit(){orderEditing=false;$("#orderEditBtn").textContent="編輯本題答案";const _qt=$("#qTitle");if(_qt)_qt.textContent="第 "+(qi+1)+" / "+QUESTIONS.length+" 題";
+function closeOrderEdit(){orderEditing=false;setEditSwitch($("#orderEditBtn"),"編輯答案",false,"編輯本題答案");const _qt=$("#qTitle");if(_qt)_qt.textContent="第 "+(qi+1)+" / "+QUESTIONS.length+" 題";
  $("#orderEdit").style.display="none";}
 function saveOrderQ(fromFinish){syncEditToks();
  const zh=$("#ordZh").value.trim(),toks=editToks.map(t=>t.trim()).filter(Boolean);
@@ -2056,9 +2089,9 @@ function randomCats(){cleanEdited();sel=U.cats.map(c=>Math.floor(Math.random()*c
 function resetScript(){edited={};renderScript();save();}
 function toggleEdit(){
  if(editing){document.querySelectorAll("[data-line]").forEach(inp=>{const[i,k]=inp.dataset.line.split(":");editLine(+i,k,inp.value);});
-  editing=false;$("#editBtn").textContent="編輯劇本";renderScript();save();return;}
- editing=true;$("#editBtn").textContent="完成編輯";renderScript();}
-function toggleCatEdit(){catEditing=!catEditing;const _cm=$("#catMark");if(_cm)_cm.textContent=(catEditing&&catsEdited())?"（詞彙已修改）":"";$("#catEditBtn").textContent=catEditing?"完成編輯詞彙":"編輯詞彙";$("#catEdit").style.display=catEditing?"":"none";if(catEditing)renderCatEdit();}
+  editing=false;setEditSwitch($("#editBtn"),"編輯劇本",false);renderScript();save();return;}
+ editing=true;setEditSwitch($("#editBtn"),"編輯劇本",true);renderScript();}
+function toggleCatEdit(){catEditing=!catEditing;const _cm=$("#catMark");if(_cm)_cm.textContent=(catEditing&&catsEdited())?"（詞彙已修改）":"";setEditSwitch($("#catEditBtn"),"編輯詞彙",catEditing);$("#catEdit").style.display=catEditing?"":"none";if(catEditing)renderCatEdit();}
 function renderCatEdit(){$("#catEdit").innerHTML='<p class="small">改類別名稱或選項，也可新增／刪除選項；修改自動保存到雲端，其他裝置重新整理就會看到。類別數目固定（劇本句子依類別對應）。</p>'+U.cats.map((c,i)=>'<div class="cat"><input value="'+escHtml(c[0])+'" oninput="renameCat('+i+',this.value,true)" onchange="renameCat('+i+',this.value)" style="font-weight:700;max-width:170px">：'+c[1].map((o,j)=>'<span style="white-space:nowrap"><input value="'+escHtml(o)+'" oninput="renameOpt('+i+','+j+',this.value,true)" onchange="renameOpt('+i+','+j+',this.value)" style="max-width:120px"><button onclick="delOpt('+i+','+j+')" title="刪除這個選項">✕</button></span>').join(" ")+' <span style="white-space:nowrap"><input id="newOpt'+i+'" placeholder="新增選項" style="max-width:120px"><button onclick="addOpt('+i+')">＋新增</button></span></div>').join("");}
 function catFail(msg){$("#saveMsg").textContent=msg;}
 let _catLive=false;
