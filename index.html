@@ -466,15 +466,18 @@ section{margin:30px 0 0}
 
 /* ===== 2026-12-26 總入口截圖色票（第7-10冊28頁）：一課一色系 =====
    每課只用一個色系（薄荷/天藍/薰衣草/奶油/蜜桃，依單元輪替）的深淺漸層，
-   不再逐詞逐卡彩虹輪色；文字深藍/石板灰、圖示紫、不用粉紅點綴；選中底線、
+   不再逐詞逐卡彩虹輪色；文字深藍/石板灰、圖示跟本課色系、不用粉紅點綴；選中底線、
    關閉鈕、焦點框用本課色系，完成章與站選中底線用該站色系。對話說話者＝同色系深淺五階。
    綜合任務每站用該單元色系（--sc），站內同色。版面/等高規則不變。 */
-:root{--navy:#333876;--slate:#55657c;--icon:#704dad;--accentline:var(--accent,#7c5cbf);--accentsoft2:color-mix(in srgb,var(--accent,#7c5cbf) 16%,#fff);--gink:#333876;
+:root{--navy:#333876;--slate:#55657c;--icon:color-mix(in srgb,var(--accent,#7c5cbf) 76%,#333876);--accentline:var(--accent,#7c5cbf);--accentsoft2:color-mix(in srgb,var(--accent,#7c5cbf) 16%,#fff);--gink:#333876;
 --u1:linear-gradient(135deg,#ffffff,color-mix(in srgb,var(--accent,#7c5cbf) 10%,#fff) 55%,color-mix(in srgb,var(--accent,#7c5cbf) 18%,#fff));
 --u2:linear-gradient(135deg,#ffffff,color-mix(in srgb,var(--accent,#7c5cbf) 18%,#fff) 55%,color-mix(in srgb,var(--accent,#7c5cbf) 30%,#fff));
 --u3:linear-gradient(135deg,#ffffff,color-mix(in srgb,var(--accent,#7c5cbf) 28%,#fff) 55%,color-mix(in srgb,var(--accent,#7c5cbf) 44%,#fff));
 --ub:color-mix(in srgb,var(--accent,#7c5cbf) 45%,#fff);
 --ub2:color-mix(in srgb,var(--accent,#7c5cbf) 62%,#fff)}
+/* 圖示/衍生色一律跟目前課/站色系重算：body 層定義，綜合任務切站改 --accent 即整頁跟色，不再固定薰衣草紫撞薄荷綠（反之亦然） */
+body{--icon:color-mix(in srgb,var(--accent,#7c5cbf) 76%,#333876);--accentline:var(--accent,#7c5cbf);--accentsoft2:color-mix(in srgb,var(--accent,#7c5cbf) 16%,#fff);--u1:linear-gradient(135deg,#ffffff,color-mix(in srgb,var(--accent,#7c5cbf) 10%,#fff) 55%,color-mix(in srgb,var(--accent,#7c5cbf) 18%,#fff));--u2:linear-gradient(135deg,#ffffff,color-mix(in srgb,var(--accent,#7c5cbf) 18%,#fff) 55%,color-mix(in srgb,var(--accent,#7c5cbf) 30%,#fff));--u3:linear-gradient(135deg,#ffffff,color-mix(in srgb,var(--accent,#7c5cbf) 28%,#fff) 55%,color-mix(in srgb,var(--accent,#7c5cbf) 44%,#fff));--ub:color-mix(in srgb,var(--accent,#7c5cbf) 45%,#fff);--ub2:color-mix(in srgb,var(--accent,#7c5cbf) 62%,#fff)}
+body.mission,body:has(>main.mwrap){--ac:var(--accent);--c2:color-mix(in srgb,var(--accent) 38%,#fff);--line:color-mix(in srgb,var(--accent) 45%,#fff);--border:color-mix(in srgb,var(--accent) 45%,#fff);--lav:var(--c2);--lavsoft:var(--c1);--mint:var(--accent);--mintsoft:var(--c1);--butter:var(--c2);--buttersoft:var(--c1);--accentmid:var(--c2);--accentsoft:var(--c1)}
 body{background:linear-gradient(160deg,color-mix(in srgb,var(--accent,#7c5cbf) 11%,#fff),#ffffff 55%,color-mix(in srgb,var(--accent,#7c5cbf) 17%,#fff))!important;color:var(--slate)!important}
 h1,h2,h3,.sec-head h2{color:var(--navy)!important}
 .small,footer,.sec-desc,.dlgpop-hint{color:#6b7a90!important}
@@ -590,10 +593,10 @@ body:has(>main.mwrap){background:linear-gradient(160deg,#ffffff,color-mix(in srg
 /* 入口頁：每張單元卡＝該單元色系（.u1-.u5 於 portal 內依冊設定），數字/箭頭紫 */
 .pcard{min-height:150px;color:var(--slate)!important}
 .pcard h2{color:var(--navy)!important}.pcard p{color:var(--slate)!important}
-.pcard b{color:var(--icon)!important}
+.pcard b{color:var(--pc,var(--icon))!important}
 .pcard .num{background:linear-gradient(160deg,rgba(255,255,255,.72),rgba(255,255,255,.28))!important}
-.pcard .digit{color:var(--icon)!important}
-.pcard.u6{background:linear-gradient(120deg,#ffffff,#efe9fb 48%,#d3c2f0)!important}
+.pcard .digit{color:var(--pc,var(--icon))!important}
+.pcard.u6{background:linear-gradient(120deg,#ffffff,color-mix(in srgb,var(--accent,#7c5cbf) 18%,#fff) 48%,color-mix(in srgb,var(--accent,#7c5cbf) 38%,#fff))!important}
 .phead h1{color:var(--navy)!important}.phead h1 .book-name{color:var(--icon)!important}
 .phead .subtitle{color:var(--slate)!important}
 @media(max-width:640px){.pcard{min-height:132px}.hero-meta span{min-height:36px}}
@@ -620,12 +623,12 @@ main{max-width:1080px;padding:10px clamp(16px,4vw,40px) 56px}
 @media (min-width:760px){.pgrid{grid-template-columns:1fr 1fr}}
 .pcard{display:flex;align-items:stretch;text-decoration:none;color:#464c59;border-radius:26px;overflow:hidden;border:1px solid rgba(255,255,255,.9);box-shadow:0 10px 28px rgba(141,165,192,.16);transition:transform .18s ease,box-shadow .18s ease;min-height:148px}
 .pcard:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(141,165,192,.26)}
-.u1{background:linear-gradient(120deg,#ffffff 0%,#efe9fb 45%,#d3c2f0 100%)}
-.u2{background:linear-gradient(120deg,#ffffff 0%,#ffece0 45%,#f8c39c 100%)}
-.u3{background:linear-gradient(120deg,#ffffff 0%,#fff3d6 45%,#f3dc9e 100%)}
-.u4{background:linear-gradient(120deg,#ffffff 0%,#e0f8ec 45%,#a9e6c8 100%)}
-.u5{background:linear-gradient(120deg,#ffffff 0%,#e3f0fd 45%,#b7d7f5 100%)}
-.u6{background:linear-gradient(120deg,#ffffff 0%,#efe9fb 45%,#d3c2f0 100%)}
+.u1{background:linear-gradient(120deg,#ffffff 0%,#efe9fb 45%,#d3c2f0 100%);--pc:#5f439e}
+.u2{background:linear-gradient(120deg,#ffffff 0%,#ffece0 45%,#f8c39c 100%);--pc:#b9683c}
+.u3{background:linear-gradient(120deg,#ffffff 0%,#fff3d6 45%,#f3dc9e 100%);--pc:#9c7727}
+.u4{background:linear-gradient(120deg,#ffffff 0%,#e0f8ec 45%,#a9e6c8 100%);--pc:#1f7a5c}
+.u5{background:linear-gradient(120deg,#ffffff 0%,#e3f0fd 45%,#b7d7f5 100%);--pc:#35679e}
+.u6{background:linear-gradient(120deg,#ffffff 0%,#efe9fb 45%,#d3c2f0 100%);--pc:var(--icon)}
 .num{flex:0 0 auto;width:clamp(84px,16vw,118px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:rgba(255,255,255,.38);border-right:1px solid rgba(255,255,255,.75)}
 .num small{font-size:13px;font-weight:700;letter-spacing:.3em;text-indent:.3em;opacity:.75}
 .num .digit{font-family:var(--serif);font-weight:900;font-size:clamp(44px,8vw,62px);line-height:1}
@@ -670,7 +673,7 @@ main{max-width:1080px;padding:10px clamp(16px,4vw,40px) 56px}
 .room-name-box input{border-color:var(--line)}
 a:focus-visible,button:focus-visible{outline:2px solid color-mix(in srgb,var(--accent) 55%,#fff);outline-offset:2px}
 @media (max-width:640px){.pgrid{gap:13px}.pcard{min-height:132px;border-radius:20px}.pcard>div:last-child{padding:15px 16px}}
-</style></head><body><a href="https://tinas42527-wq.github.io/2026-12-22-festival-sign-language/portal.html" style="display:inline-flex;align-items:center;align-self:flex-start;margin:10px 14px 2px;padding:5px 11px;border:1px solid #a98fd8;border-radius:999px;background:rgba(255,255,255,.92);color:#333876;font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;font-size:13.5px;font-weight:700;line-height:1.35;text-decoration:none;box-shadow:inset 3px 0 0 #7c5cbf,0 3px 10px rgba(85,101,124,.10);position:relative;z-index:50">←回總入口</a>
+</style></head><body><a href="https://tinas42527-wq.github.io/2026-12-22-festival-sign-language/portal.html" style="display:inline-flex;align-items:center;align-self:flex-start;margin:10px 14px 2px;padding:5px 11px;border:1px solid color-mix(in srgb,var(--accent,#7c5cbf) 55%,#fff);border-radius:999px;background:rgba(255,255,255,.92);color:#333876;font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;font-size:13.5px;font-weight:700;line-height:1.35;text-decoration:none;box-shadow:inset 3px 0 0 var(--accent,#7c5cbf),0 3px 10px rgba(85,101,124,.10);position:relative;z-index:50">←回總入口</a>
 <main><header class="phead"><div class="phead-title"><h1>第 7 冊<span class="book-name">《逛菜市場》</span></h1>
 <p class="subtitle">教師上課入口 — 點選單元卡片開啟互動網頁，或進入綜合任務單元闖關</p></div>
 <div class="room-row">
