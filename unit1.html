@@ -733,6 +733,12 @@ html body.mission .station-dot{width:40px!important;height:40px!important;font-s
 .hero-card .room-badge{margin:0 0 10px!important;min-height:25px!important;height:25px!important;padding:0 12px!important;font-size:12.5px!important;line-height:1!important;display:inline-flex!important;align-items:center!important;box-sizing:border-box!important}
 .hero-card h1{margin:0 0 6px!important}
 .hero-card .sub{line-height:1.75!important}
+/* 單元1影片：Google Drive 按鈕移入占位框，三顆按鈕統一 27px 上下縮小 */
+#video .vph{flex-direction:column!important;gap:12px!important}
+#video .vid-btns{display:flex!important;flex-wrap:wrap!important;gap:6px!important;margin-top:8px!important}
+#video button.vid-btn{height:27px!important;min-height:27px!important;padding:0 12px!important;font-size:13.5px!important;line-height:1!important;box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
+#video a.drive-in-ph{text-decoration:none!important;line-height:1!important}
+body.proj-big #video button.vid-btn{height:30px!important;min-height:30px!important;font-size:15px!important}
 @media(max-width:640px){
 .hero-card{padding:17px 16px 15px!important;border-radius:20px!important}
 .hero-card .room-badge{margin-bottom:9px!important}
@@ -746,10 +752,9 @@ html body.mission .station-dot{width:40px!important;height:40px!important;font-s
 <nav><a class="home" href="index.html">← 回入口網站</a><a href="#video">課文影片</a><a href="#lesson">課文</a><a href="#vocab">手語詞彙</a><a href="#act">綜合活動</a><a href="#order">語序練習</a><a href="#task">任務卡</a></nav>
 <main>
 <section id="video"><div class="sec-head"><h2>課文影片</h2><span class="en">MOE Video</span></div><p class="sec-desc">教育部第 7 冊第 1 單元影片，點按鈕彈窗播放，關閉回到原處。「觀看課文影片」從課文段開始，跳過前面的詞彙教學；「從頭播放」從最前面播，包含詞彙教學。下方課文每一句右邊也有播放鈕，只播那一句，播完會自動停。</p>
-<div class="vwrap" id="vwrap"><div class="vph">點下方按鈕，影片會彈窗播放<br>關閉後回到原處</div></div>
-<div style="margin-top:10px"><button class="primary" onclick="openVidPop('lesson')">▶ 觀看課文影片</button>
-<button onclick="openVidPop('start')">▶ 從頭播放（含詞彙教學）</button>
-<a href="https://drive.google.com/file/d/1WgOs1vkX4C33-QXhQUkuShVwi4KlrtwR/view" target="_blank" rel="noopener"><button>在 Google Drive 開啟</button></a></div>
+<div class="vwrap" id="vwrap"><div class="vph">點下方按鈕，影片會彈窗播放<br>關閉後回到原處<a class="drive-in-ph" href="https://drive.google.com/file/d/1WgOs1vkX4C33-QXhQUkuShVwi4KlrtwR/view" target="_blank" rel="noopener"><button type="button" class="vid-btn">在 Google Drive 開啟</button></a></div></div>
+<div class="vid-btns"><button class="primary vid-btn" onclick="openVidPop('lesson')">▶ 觀看課文影片</button>
+<button class="vid-btn" onclick="openVidPop('start')">▶ 從頭播放（含詞彙教學）</button></div>
 <div id="vpanel"></div><p class="small">逐句播放：點課文每句右邊的「▶ 影片」，彈窗只播那一句、播完自動停，彈窗裡可上一句／下一句／重播（Drive 預覽不會自動播放，載入後請按播放鍵）。</p></section>
 <section id="lesson"><div class="task-head"><div class="sec-head"><h2>課文</h2><span class="en">Lesson Text</span></div><span class="small" id="lessonMark"></span>
 <div class="task-btns"><button class="primary" id="hideBtn" onclick="toggleZh()">隱藏中文翻譯</button>
@@ -1080,7 +1085,7 @@ function videoLoaded(){if(vLoadCb){const f=vLoadCb;vLoadCb=null;f();}}
 function playVideo(t,cb,wrap){clearTimeout(vTimer);vLoadCb=cb||null;
  $(wrap||"#vwrap").innerHTML='<iframe allow="autoplay; fullscreen" allowfullscreen onload="videoLoaded()" src="https://drive.google.com/file/d/'+U.video+'/preview?autoplay=1#t='+t+'"></iframe>';}
 function stopVideo(){clearTimeout(vTimer);vLoadCb=null;
- $("#vwrap").innerHTML='<div class="vph">點下方按鈕，影片會彈窗播放<br>關閉後回到原處</div>';}
+ $("#vwrap").innerHTML='<div class="vph">點下方按鈕，影片會彈窗播放<br>關閉後回到原處<a class="drive-in-ph" href="https://drive.google.com/file/d/1WgOs1vkX4C33-QXhQUkuShVwi4KlrtwR/view" target="_blank" rel="noopener"><button type="button" class="vid-btn">在 Google Drive 開啟</button></a></div>';}
 /* 影片彈窗：逐句/課文段/從頭都在彈窗播（Drive 3 倍縮放沿用 .vwrap），
    下方顯示該句語序+中文，上一句/下一句重新載入該句時間，播完自動停可重播；
    從句子彈窗進來時句子彈窗留在下層，關閉影片回到該句（切句同步）；詞彙彈窗 z-index 更高在上層 */
