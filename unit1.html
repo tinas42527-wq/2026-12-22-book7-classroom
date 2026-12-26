@@ -699,11 +699,23 @@ html body #lesson #lessonMsg{order:4!important;flex:1 1 auto!important;text-alig
 html body #lesson #lessonMark:empty,html body #lesson #lessonMsg:empty{display:none!important}
 html body #video .vid-btns .vid-btn:not(.is-on),html body #video a.drive-in-ph .vid-btn,html body #lesson .lesson-btns button:not(.is-on):not(.is-done){background:linear-gradient(135deg,#ffffff,color-mix(in srgb,var(--accent,#7c5cbf) 7%,#fff))!important;border:1px solid var(--ub)!important;color:var(--navy)!important;font-weight:700!important;box-shadow:none!important}
 html body #video .vid-btns .vid-btn.is-on,html body #lesson .lesson-btns button.is-on,html body #lesson .lesson-btns button.is-done{background:linear-gradient(135deg,color-mix(in srgb,var(--accent,#7c5cbf) 72%,#333876),var(--accent,#7c5cbf))!important;border:1px solid color-mix(in srgb,var(--accent,#7c5cbf) 72%,#333876)!important;color:#fff!important;font-weight:800!important;box-shadow:inset 0 -3px 0 color-mix(in srgb,var(--accent,#7c5cbf) 55%,#333876),0 3px 10px rgba(85,101,124,.18)!important}
+/* 單元1開關式：中文翻譯/編輯課文用開關（開=顯示中文/編輯中），還原預設維持按鈕 */
+html body #lesson .lesson-btns button.u1-switch{display:inline-flex!important;align-items:center!important;gap:6px!important;padding:0 10px!important}
+html body #lesson .u1-sw-track{flex:0 0 auto!important;width:36px!important;height:20px!important;border-radius:999px!important;background:linear-gradient(135deg,#ddd6ef,#cfc6e8)!important;position:relative!important;transition:background .18s!important;box-shadow:inset 0 1px 3px rgba(51,56,118,.22)!important}
+html body #lesson .u1-sw-knob{position:absolute!important;top:2px!important;left:2px!important;width:16px!important;height:16px!important;border-radius:50%!important;background:#fff!important;box-shadow:0 1px 4px rgba(51,56,118,.35)!important;transition:transform .18s!important}
+html body #lesson button.u1-switch[aria-checked="true"] .u1-sw-track{background:linear-gradient(135deg,color-mix(in srgb,var(--accent,#7c5cbf) 72%,#333876),var(--accent,#7c5cbf))!important}
+html body #lesson button.u1-switch[aria-checked="true"] .u1-sw-knob{transform:translateX(16px)!important}
+html body #lesson .u1-sw-state{font-weight:800!important;color:var(--navy)!important}
+html body #lesson button.u1-switch[aria-checked="false"] .u1-sw-state{color:#8a90a8!important}
 html body.proj-big #lesson .lesson-head{flex-wrap:wrap!important}
 html body.proj-big #lesson .lesson-btns button{height:36px!important;min-height:36px!important;font-size:14.5px!important}
 @media(max-width:640px){
 html body #video .vid-btns .vid-btn,html body #video a.drive-in-ph .vid-btn{height:32px!important;min-height:32px!important;padding:0 11px!important;font-size:13.5px!important}
 html body #lesson .lesson-btns button{height:32px!important;min-height:32px!important;padding:0 9px!important;font-size:13px!important}
+html body #lesson .lesson-btns button.u1-switch{gap:5px!important;padding:0 8px!important}
+html body #lesson .u1-sw-track{width:32px!important;height:18px!important}
+html body #lesson .u1-sw-knob{width:14px!important;height:14px!important}
+html body #lesson button.u1-switch[aria-checked="true"] .u1-sw-knob{transform:translateX(14px)!important}
 }
 @media(max-width:380px){
 html body #video .vid-btns .vid-btn,html body #video a.drive-in-ph .vid-btn{padding:0 9px!important;font-size:12.5px!important}
@@ -711,6 +723,10 @@ html body #lesson .lesson-head{gap:6px!important}
 html body #lesson .lesson-head .sec-head h2{font-size:24px!important}
 html body #lesson .lesson-btns{gap:4px!important}
 html body #lesson .lesson-btns button{padding:0 7px!important;font-size:12px!important}
+html body #lesson .lesson-btns button.u1-switch{gap:4px!important;padding:0 6px!important}
+html body #lesson .u1-sw-track{width:28px!important;height:16px!important}
+html body #lesson .u1-sw-knob{width:12px!important;height:12px!important}
+html body #lesson button.u1-switch[aria-checked="true"] .u1-sw-knob{transform:translateX(12px)!important}
 }
 @media(max-width:340px){
 html body #lesson .lesson-head .sec-head h2{font-size:22px!important}
@@ -728,7 +744,7 @@ html body #lesson .lesson-btns button{padding:0 6px!important;font-size:11.5px!i
 <div class="vid-btns"><button class="primary vid-btn" onclick="openVidPop('lesson')">▶ 觀看課文影片</button>
 <button class="vid-btn" onclick="openVidPop('start')">▶ 從頭播放（含詞彙教學）</button></div>
 <div id="vpanel"></div><p class="small">逐句播放：點課文每句右邊的「▶ 影片」，彈窗只播那一句、播完自動停，彈窗裡可上一句／下一句／重播（Drive 預覽不會自動播放，載入後請按播放鍵）。</p></section>
-<section id="lesson"><div class="task-head lesson-head"><div class="sec-head"><h2>課文</h2></div><div class="task-btns lesson-btns"><button id="hideBtn" aria-pressed="false" onclick="toggleZh()">隱藏中文翻譯</button><button id="lessonEditBtn" aria-pressed="false" onclick="toggleLessonEdit()">編輯課文</button><button id="lessonResetBtn" onclick="resetLesson()">還原預設</button></div><span class="small" id="lessonMark"></span><span class="small" id="lessonMsg"></span></div>
+<section id="lesson"><div class="task-head lesson-head"><div class="sec-head"><h2>課文</h2></div><div class="task-btns lesson-btns"><button id="hideBtn" class="u1-switch" role="switch" aria-checked="true" aria-label="中文翻譯顯示開關，目前顯示" onclick="toggleZh()"><span class="u1-sw-lab">中文</span><span class="u1-sw-track" aria-hidden="true"><span class="u1-sw-knob"></span></span><span class="u1-sw-state">顯示</span></button><button id="lessonEditBtn" class="u1-switch" role="switch" aria-checked="false" aria-label="編輯課文開關，目前未編輯" onclick="toggleLessonEdit()"><span class="u1-sw-lab">編輯</span><span class="u1-sw-track" aria-hidden="true"><span class="u1-sw-knob"></span></span><span class="u1-sw-state">關</span></button><button id="lessonResetBtn" onclick="resetLesson()">還原預設</button></div><span class="small" id="lessonMark"></span><span class="small" id="lessonMsg"></span></div>
 <p class="small">老師可編輯課文（逐句改手語語序與中文、新增或刪除句子），自動保存到雲端，其他裝置重新整理就會看到；用 ?room= 分流時各教室課文獨立保存。影片時間依句序對應，新增的句子沒有對應影片時間。</p>
 <div id="lessonBox"></div></section>
 <section id="vocab"><div class="task-head"><div class="sec-head"><h2>手語詞彙</h2><span class="en">Vocabulary</span></div><span class="small" id="vocabMark"></span>
@@ -1048,15 +1064,23 @@ showRoomBadge=function(){if(!ROOM||document.querySelector("[data-room-pick]"))re
  if(card)card.insertBefore(b,card.firstChild);
  else if(document.body)document.body.insertBefore(b,document.body.firstChild);};
 
-/* 單元1：填滿=目前選中（隱藏中文中/編輯中/剛還原/已點影片），未選白底 */
+/* 單元1開關式：中文開=顯示、關=隱藏；編輯開=編輯中；還原/影片維持填滿選中 */
+function unit1SwitchHtml(label,state){
+ return '<span class="u1-sw-lab">'+label+'</span><span class="u1-sw-track" aria-hidden="true"><span class="u1-sw-knob"></span></span><span class="u1-sw-state">'+state+'</span>';}
 function unit1LessonState(){
+ try{
  const hb=document.querySelector("#hideBtn"),eb=document.querySelector("#lessonEditBtn");
- if(hb){hb.classList.toggle("is-on",!!zhHidden);
-  hb.setAttribute("aria-pressed",zhHidden?"true":"false");
-  hb.textContent=zhHidden?"✓ 顯示中文翻譯":"隱藏中文翻譯";}
- if(eb){eb.classList.toggle("is-on",!!lessonEditing);
-  eb.setAttribute("aria-pressed",lessonEditing?"true":"false");
-  if(lessonEditing)eb.textContent="✓ 完成編輯";}}
+ if(hb){const show=!zhHidden;
+  hb.classList.remove("is-on");hb.setAttribute("role","switch");
+  hb.setAttribute("aria-checked",show?"true":"false");
+  hb.setAttribute("aria-label","中文翻譯顯示開關，目前"+(show?"顯示":"隱藏"));
+  hb.innerHTML=unit1SwitchHtml("中文",show?"顯示":"隱藏");}
+ if(eb){eb.classList.remove("is-on");eb.setAttribute("role","switch");
+  eb.setAttribute("aria-checked",lessonEditing?"true":"false");
+  eb.setAttribute("aria-label","編輯課文開關，目前"+(lessonEditing?"編輯中":"未編輯"));
+  eb.innerHTML=unit1SwitchHtml("編輯",lessonEditing?"開":"關");}
+ }catch(_){/* zhHidden 尚未初始化（初始 renderLesson）：保留靜態開關，稍後補同步 */}}
+setTimeout(unit1LessonState,0);
 const _u1RenderLesson=renderLesson;
 renderLesson=function(){_u1RenderLesson();unit1LessonState();};
 const _u1ToggleZh=toggleZh;
