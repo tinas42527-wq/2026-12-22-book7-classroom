@@ -802,6 +802,60 @@ html body.proj-big #slotPop .qa .q .z,html body.proj-big #slotPop .qa .a .z{
 font-size:16px!important}
 }
 
+html body.mission #script .script-line .g,html body.mission #script .script-line input[aria-label="手語句子"]{
+font-size:clamp(23px,5.2vw,31px)!important;font-weight:800!important;line-height:1.45!important}
+html body.mission #script .script-line .t,html body.mission #script .script-line input[aria-label="中文翻譯"]{
+font-size:16px!important;font-weight:600!important;line-height:1.5!important;margin-top:3px!important}
+html body.mission .task-card .gloss .g{font-size:clamp(23px,5.2vw,31px)!important;font-weight:800!important;line-height:1.45!important}
+html body.mission .task-card .gloss .t{font-size:16px!important;font-weight:600!important;line-height:1.5!important;margin-top:3px!important}
+html body.mission #script .role-tag{display:inline-flex!important;align-items:center!important;justify-content:center!important;
+height:34px!important;min-height:34px!important;min-width:56px!important;padding:0 14px!important;box-sizing:border-box!important;
+border-radius:999px!important;font-size:14px!important;font-weight:700!important;line-height:1!important;white-space:nowrap!important}
+html body.mission #catGrid{display:block!important;background:linear-gradient(150deg,#ffffff,color-mix(in srgb,var(--accent,#7c5cbf) 6%,#fff))!important;
+border:1px solid var(--ub)!important;border-radius:18px!important;padding:4px 14px!important;margin:14px 0!important;box-shadow:0 4px 14px rgba(93,100,117,.07)!important}
+html body.mission #catGrid .cat-box{position:relative!important;background:transparent!important;border:0!important;border-radius:0!important;
+box-shadow:none!important;margin:0!important;padding:8px 0 8px 150px!important;min-height:34px!important;box-sizing:border-box!important}
+html body.mission #catGrid .cat-box+.cat-box{border-top:1px solid color-mix(in srgb,var(--accent,#7c5cbf) 16%,#fff)!important}
+html body.mission #catGrid .cat-box h3{position:absolute!important;left:0!important;top:50%!important;transform:translateY(-50%)!important;
+width:138px!important;margin:0!important;padding-right:8px!important;box-sizing:border-box!important;
+font-size:14px!important;font-weight:700!important;line-height:1.35!important;color:var(--navy)!important;display:block!important}
+html body.mission #catGrid .cat-box h3 .from{display:inline-block!important;margin-left:4px!important;font-size:11px!important;padding:1px 7px!important}
+html body.mission #catGrid .opt-row{display:flex!important;flex-wrap:wrap!important;gap:6px!important;align-items:center!important}
+html body.mission #catGrid .opt-row button.opt{margin:0!important}
+html body.mission #catGrid .opt-row button.opt.sel::before{content:"✓ "!important}
+html body.mission .toggle-row{display:flex!important;flex-wrap:wrap!important;gap:6px!important;align-items:center!important}
+html body.mission button.u1-switch{display:inline-flex!important;align-items:center!important;gap:6px!important}
+html body.mission .u1-sw-track{flex:0 0 auto!important;width:36px!important;height:20px!important;border-radius:999px!important;
+background:linear-gradient(135deg,#ddd6ef,#cfc6e8)!important;position:relative!important;transition:background .18s!important;
+box-shadow:inset 0 1px 3px rgba(51,56,118,.22)!important}
+html body.mission .u1-sw-knob{position:absolute!important;top:2px!important;left:2px!important;width:16px!important;height:16px!important;
+border-radius:50%!important;background:#fff!important;box-shadow:0 1px 4px rgba(51,56,118,.35)!important;transition:transform .18s!important}
+html body.mission button.u1-switch[aria-checked="true"] .u1-sw-track{
+background:linear-gradient(135deg,color-mix(in srgb,var(--accent,#7c5cbf) 72%,#333876),var(--accent,#7c5cbf))!important}
+html body.mission button.u1-switch[aria-checked="true"] .u1-sw-knob{transform:translateX(16px)!important}
+html body.mission .u1-sw-state{font-weight:700!important;color:var(--navy)!important}
+html body.mission button.u1-switch[aria-checked="false"] .u1-sw-state{color:#8a90a8!important}
+@media(max-width:640px){
+html body.mission #script .role-tag{height:32px!important;min-height:32px!important;min-width:52px!important;padding:0 11px!important;font-size:13.5px!important}
+html body.mission #catGrid{padding:2px 10px!important;border-radius:16px!important}
+html body.mission #catGrid .cat-box{padding:7px 0 7px 112px!important;min-height:32px!important}
+html body.mission #catGrid .cat-box h3{width:104px!important;padding-right:6px!important;font-size:13.5px!important}
+html body.mission #catGrid .opt-row{gap:5px!important}
+html body.mission button.u1-switch{gap:5px!important}
+html body.mission .u1-sw-track{width:32px!important;height:18px!important}
+html body.mission .u1-sw-knob{width:14px!important;height:14px!important}
+html body.mission button.u1-switch[aria-checked="true"] .u1-sw-knob{transform:translateX(14px)!important}
+}
+@media(max-width:380px){
+html body.mission #script .role-tag{padding:0 9px!important;font-size:12.5px!important}
+html body.mission #catGrid .cat-box{padding-left:104px!important}
+html body.mission #catGrid .cat-box h3{width:96px!important;font-size:12.5px!important}
+html body.mission button.u1-switch{gap:4px!important}
+html body.mission .u1-sw-track{width:28px!important;height:16px!important}
+html body.mission .u1-sw-knob{width:12px!important;height:12px!important}
+html body.mission button.u1-switch[aria-checked="true"] .u1-sw-knob{transform:translateX(12px)!important}
+}
+
 /* 2026-12-26 比照第10冊綜合任務標準：地圖、導覽列、站別色系 */
 body.mission{--icon:color-mix(in srgb,var(--accent) 76%,#333876);--accentline:var(--accent);--accentsoft2:color-mix(in srgb,var(--accent) 16%,#fff);--border:color-mix(in srgb,var(--accent) 34%,#fff);--line:color-mix(in srgb,var(--accent) 34%,#fff);
 --u1:linear-gradient(135deg,#ffffff,color-mix(in srgb,var(--accent) 10%,#fff) 55%,color-mix(in srgb,var(--accent) 18%,#fff));
@@ -847,21 +901,18 @@ main.mwrap{max-width:1080px;padding:0 16px 64px}
 </header>
 <div class="journey" id="journey">
 <h2>🗺️ 五站旅程地圖</h2>
-<p class="hint">點一站開始抽任務卡；完成該站全部任務卡就能蓋章</p>
 <div class="journey-track" id="journeyTrack"></div>
 <div id="allStamps"></div>
 </div>
-<nav class="pill" aria-label="頁面導覽"><a class="home" href="index.html">← 回入口網站</a><a href="#cards">五關任務卡</a><a href="#script">大挑戰劇本</a><a href="#culture">聾人文化</a><a href="#howto">玩法說明</a></nav>
+<nav class="pill" aria-label="頁面導覽"><a class="home" href="index.html">← 回入口網站</a><a href="#cards">五關任務卡</a><a href="#script">大挑戰劇本</a><a href="#culture">聾人文化</a></nav>
 <section class="block" id="cards">
 <div class="sec-head"><h2>五關任務卡</h2></div>
-<p class="sec-desc">每站 6 張卡：情境任務（角色扮演）、手語表達（打出課文句子）、聾人文化（回答課本「問題與討論」，一題一張卡）。抽一張，讓學生輪流或分組上台用手語完成，完成後按「完成任務」蓋章。</p>
 <div class="deck-zone" id="deck"></div>
 <div class="deck-actions" id="deckTools"></div>
 <div id="deckEditor"></div>
 </section>
 <section class="block" id="script">
 <div class="sec-head"><h2>綜合大挑戰劇本</h2></div>
-<p class="sec-desc">五站走完後的大挑戰：從每個單元抽一個元素，組合成一齣完整的戲——從陪家人去菜市場、買食材煮菜、問老闆多少錢、比較水果價格，到幫忙提東西回家，中間還要演一段聾人文化情境。按「隨機一組」抽新組合，或自己點選每一格；劇本可以手動修改，會自動保存。</p>
 <div class="deck-actions" style="justify-content:flex-start">
 <button type="button" class="mbtn" onclick="randomScript()">🎲 隨機一組</button>
 <button type="button" class="mbtn ghost edit-switch" id="scriptEditBtn" role="switch" aria-checked="false" aria-label="編輯劇本開關，目前未編輯" onclick="toggleScriptEdit()"><span class="es-lab">編輯劇本</span><span class="es-track" aria-hidden="true"><span class="es-knob"></span></span><span class="es-state">關</span></button>
@@ -874,21 +925,7 @@ main.mwrap{max-width:1080px;padding:0 16px 64px}
 </section>
 <section class="block" id="culture">
 <div class="sec-head"><h2>聾人文化總覽</h2></div>
-<p class="sec-desc">第七冊五個單元的聾人文化主題一次看完：從聾人詢價、詞彙造詞、議價方式、聾人老闆溝通，到手提物品對溝通的影響。每個主題的「問題與討論」有 2 題，每一題都對應一張文化任務卡——點題目下方的按鈕，就直接打開那張卡，讓學生用手語回答這一題。</p>
 <div class="culture-grid" id="cultureGrid"></div>
-</section>
-<section class="block" id="howto">
-<div class="sec-head"><h2>玩法說明</h2></div>
-<div class="howto">
-<h3>🐾 建議進行方式（約 1–2 節課）</h3>
-<ol>
-<li><b>分組出發</b>：全班分成 5 組，或全班一起走旅程。從旅程地圖第 1 站「去菜市場買菜」開始。</li>
-<li><b>抽卡完成任務</b>：每站抽任務卡——情境任務要角色扮演、手語表達要打出課文句子、聾人文化卡就是課本「問題與討論」的答題卡（一題一張），討論或演出後用手語把答案說出來。完成後按「完成任務，蓋章」。</li>
-<li><b>集滿一站再前進</b>：一站 6 張卡全部完成就集滿章，前往下一站；也可以每站只抽 2–3 張，依課堂時間調整。</li>
-<li><b>綜合大挑戰</b>：五站走完後，用「綜合大挑戰劇本」隨機抽一組元素，分組演出完整的故事，記得把聾人文化情境演進去。</li>
-<li><b>文化回顧</b>：最後用「聾人文化總覽」回顧五個主題——每一題討論題旁都標著對應的任務卡和完成狀態，沒答完的題目點按鈕就能打開那張卡補答。</li>
-</ol></div>
-<p class="sec-desc">教師小提醒：任務卡與劇本都可以編輯，修改會自動保存到雲端（用 ?room= 分流時各教室獨立保存）；集章進度也會保留，下節課打開可以接著玩，要重新開始按「重置集章」即可。「隱藏中文翻譯」和「隱藏手語句子」適合讓學生先想再對答案。</p>
 </section>
 <p class="mnotice" role="status" id="notice"></p>
 <footer class="mfooter">
@@ -1260,8 +1297,9 @@ function renderDeck(){
   +(cur?'<button type="button" class="mbtn'+(done.includes(cur.id)?" ghost":"")+'" onclick="toggleDone()">'
         +(done.includes(cur.id)?"取消完成":"✓ 完成任務，蓋章！")+"</button>":"")
   +"</div>"
-  +'<div class="toggle-row"><label><input type="checkbox" '+(hideTrans?"checked":"")+' onchange="hideTrans=this.checked;renderDeck();renderScript()">隱藏中文翻譯</label>'
-  +'<label><input type="checkbox" '+(hideGloss?"checked":"")+' onchange="hideGloss=this.checked;renderDeck()">隱藏手語句子（先想一想怎麼打）</label></div>'
+  +'<div class="toggle-row">'
+  +'<button type="button" class="u1-switch" role="switch" aria-checked="'+(!hideTrans)+'" aria-label="中文翻譯顯示開關，目前'+(hideTrans?"隱藏":"顯示")+'" onclick="hideTrans=!hideTrans;renderDeck();renderScript()"><span class="u1-sw-lab">中文</span><span class="u1-sw-track" aria-hidden="true"><span class="u1-sw-knob"></span></span><span class="u1-sw-state">'+(hideTrans?"隱藏":"顯示")+'</span></button>'
+  +'<button type="button" class="u1-switch" role="switch" aria-checked="'+(!hideGloss)+'" aria-label="手語句子顯示開關，目前'+(hideGloss?"隱藏":"顯示")+'" onclick="hideGloss=!hideGloss;renderDeck()"><span class="u1-sw-lab">手語</span><span class="u1-sw-track" aria-hidden="true"><span class="u1-sw-knob"></span></span><span class="u1-sw-state">'+(hideGloss?"隱藏":"顯示")+'</span></button></div>'
   +'<div class="card-chips" aria-label="本站全部任務卡">'
   +cards.map(c=>'<button type="button" class="card-chip'+(c.id===currentCardId?" current":"")+(done.includes(c.id)?" done":"")
      +'" aria-label="打開任務卡 '+esc(c.title)+'" onclick="pickCard(\''+esc(c.id)+'\')">'
@@ -1316,7 +1354,6 @@ function renderDeckEditor(){
  const box=$("#deckEditor");
  if(!editingDeck||!deckDraft){box.innerHTML="";return;}
  box.innerHTML='<div class="meditor"><h3>✏️ 編輯任務卡組</h3>'
-  +'<p class="note">修改後按「保存卡組」會自動保存到雲端，其他裝置重新整理就會看到；用 ?room= 分流時各教室卡組獨立保存。手語句子與中文翻譯可留空（情境與文化卡不需要）。</p>'
   +STATIONS.map(s=>'<div style="margin-bottom:18px"><h3 style="font-size:16px">'+s.emoji+" "+esc(s.unit)+"・"+esc(s.name)+"</h3>"
    +(deckDraft[s.key]||[]).map((c,idx)=>
      '<div class="edit-card"><div class="row">'
@@ -1358,8 +1395,7 @@ async function loadMissionCloud(){try{const d=await roomCloudData("https://tsl-l
 function toggleCatEditM(){editingCats=!editingCats;const _mm=document.querySelector("#catMark");if(_mm)_mm.textContent=(editingCats&&missionCatsEdited())?"（詞彙已修改）":"";setEditSwitch(document.querySelector("#catEditBtn"),"編輯詞彙",editingCats);
  const e=document.querySelector("#catEdit");if(e)e.style.display=editingCats?"":"none";if(editingCats)renderCatEditM();}
 function renderCatEditM(){const e=document.querySelector("#catEdit");if(!e)return;
- e.innerHTML='<p class="sec-desc">改類別名稱或選項（按鈕文字／手語語序／中文），也可新增／刪除選項；修改自動保存到雲端，其他裝置重新整理就會看到。類別數目固定（劇本句子依類別對應）。</p>'
- +SCRIPT_CATS.map((c,i)=>'<div class="cat-box" style="margin-bottom:12px"><input value="'+esc(c.title)+'" oninput="renameMissionCat('+i+',this.value,true)" onchange="renameMissionCat('+i+',this.value)" style="font-weight:700;max-width:200px" aria-label="類別名稱"> <span class="from" style="background:'+c.color+'">'+esc(c.from)+'</span>'
+ e.innerHTML=SCRIPT_CATS.map((c,i)=>'<div class="cat-box" style="margin-bottom:12px"><input value="'+esc(c.title)+'" oninput="renameMissionCat('+i+',this.value,true)" onchange="renameMissionCat('+i+',this.value)" style="font-weight:700;max-width:200px" aria-label="類別名稱"> <span class="from" style="background:'+c.color+'">'+esc(c.from)+'</span>'
  +c.options.map((o,j)=>'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><input value="'+esc(o.label)+'" oninput="renameMissionOpt('+i+','+j+',\'label\',this.value,true)" onchange="renameMissionOpt('+i+','+j+',\'label\',this.value)" style="max-width:150px" aria-label="按鈕文字"><input value="'+esc(o.g)+'" oninput="renameMissionOpt('+i+','+j+',\'g\',this.value,true)" onchange="renameMissionOpt('+i+','+j+',\'g\',this.value)" style="max-width:200px" aria-label="手語語序"><input value="'+esc(o.t)+'" oninput="renameMissionOpt('+i+','+j+',\'t\',this.value,true)" onchange="renameMissionOpt('+i+','+j+',\'t\',this.value)" style="max-width:200px" aria-label="中文"><button type="button" onclick="delMissionOpt('+i+','+j+')" title="刪除這個選項">✕</button></div>').join("")
  +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><input id="newMissionLabel'+i+'" placeholder="新增選項文字" style="max-width:150px"><input id="newMissionG'+i+'" placeholder="手語語序（可空）" style="max-width:200px"><input id="newMissionT'+i+'" placeholder="中文（可空）" style="max-width:200px"><button type="button" onclick="addMissionOpt('+i+')">＋新增</button></div></div>').join("");}
 function catFailM(m){notice(m);}
@@ -1437,8 +1473,6 @@ function renderCats(){
 }
 function renderScript(){
  $("#scriptBox").innerHTML="<h3>🎬 我們的劇本</h3>"
-  +'<p class="sec-desc" style="margin-top:0">三個角色輪流演出：主角、家人、老闆。'
-  +(editingScript?"編輯模式：改過的句子換選項時不會被覆蓋。":"")+"</p>"
   +lines.map(line=>'<div class="script-line" style="background:'+(ROLE_BG[line.who]||"#efe9fb")+';border-left:4px solid '+(ROLE_COLORS[line.who]||"#7c5cbf")+'">'
    +(editingScript
      ?'<select aria-label="選擇角色" onchange="updateLine(\''+line.id+'\',\'who\',this.value)">'
@@ -1872,25 +1906,15 @@ function setTab(id,scroll){
   window.scrollTo({top:Math.max(0,y),behavior:"smooth"});}
 }
 window.setTab=setTab;
-var projBtn=document.createElement("button");
-projBtn.type="button";projBtn.className="proj-btn";
-function setProj(on){
- document.body.classList.toggle("proj-big",on);
- projBtn.classList.toggle("on",on);
- projBtn.textContent=on?"一般字體":"投影大字";
- projBtn.setAttribute("aria-pressed",on?"true":"false");
- try{localStorage.setItem("tsl-proj-big",on?"1":"0");}catch(e){}
-}
-projBtn.addEventListener("click",function(){setProj(!document.body.classList.contains("proj-big"));});
-nav.appendChild(projBtn);
+/* 單元1：投影大字已刪除（使用者決定，彈窗已可放大） */
+document.body.classList.remove("proj-big");
 function navFade(){var can=nav.scrollWidth>nav.clientWidth+2;
  nav.classList.toggle("nav-scrollable",can);
  nav.classList.toggle("nav-end",!can||nav.scrollLeft+nav.clientWidth>=nav.scrollWidth-2);}
 nav.addEventListener("scroll",navFade,{passive:true});
 window.addEventListener("resize",navFade);
 requestAnimationFrame(navFade);setTimeout(navFade,300);
-var projSaved=false;try{projSaved=localStorage.getItem("tsl-proj-big")==="1";}catch(e){}
-setProj(projSaved);
+/* 單元1不讀取其他頁面的投影大字保存狀態 */
 setTab(cur,false);
 ["goStation","openCard"].forEach(function(fn){
  if(typeof window[fn]==="function"){var orig=window[fn];
@@ -1907,9 +1931,7 @@ dlgPop.innerHTML='<div class="box" role="dialog" aria-label="對話句子">'
  +'<span class="popcount"></span><button type="button" class="next">下一句 ›</button></div></div>';
 document.body.appendChild(dlgPop);
 var scriptBox=document.getElementById("scriptBox");
-if(scriptBox){var hint=document.createElement("p");hint.className="dlgpop-hint";
- hint.textContent="點一句放大看，彈窗裡可直接切換上一句／下一句。";
- scriptBox.parentNode.insertBefore(hint,scriptBox);}
+/* 單元1：劇本提示段已刪除（使用者打叉） */
 function dlgCollect(row){
  var sel="#scriptBox .line,#scriptBox .script-line";
  return Array.prototype.slice.call(document.querySelectorAll(sel))
