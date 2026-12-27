@@ -861,6 +861,16 @@ display:block!important;white-space:pre-wrap!important;overflow-wrap:anywhere!im
 font-size:clamp(23px,5.2vw,31px)!important;font-weight:800!important;line-height:1.45!important}
 html body #lesson .sent .z,html body.proj-big #lesson .sent .z{
 font-size:16px!important;font-weight:600!important;line-height:1.5!important;margin-top:3px!important}
+/* 單元1對話劇本字級比照課文（2026-12-27 使用者指定，只套單元1）：
+   語序 clamp(23px,5.2vw,31px)/800/1.45、中文16px/600/1.5，投影大字維持同尺寸；
+   編輯劇本的語序/中文輸入框同步同字級。 */
+html body #task #scriptBox .line .g,html body.proj-big #task #scriptBox .line .g,
+html body #task #scriptBox .line input[data-line$=":g"],html body.proj-big #task #scriptBox .line input[data-line$=":g"]{
+font-size:clamp(23px,5.2vw,31px)!important;font-weight:800!important;line-height:1.45!important}
+html body #task #scriptBox .line .z,html body.proj-big #task #scriptBox .line .z,
+html body #task #scriptBox .line input[data-line$=":z"],html body.proj-big #task #scriptBox .line input[data-line$=":z"]{
+font-size:16px!important;font-weight:600!important;line-height:1.5!important}
+html body #task #scriptBox .line .z,html body.proj-big #task #scriptBox .line .z{margin-top:3px!important}
 html body #lesson .sent .g .tok,html body #sentPop .g .tok,html body #vidPop .g .tok{
 display:inline!important;background:transparent!important;border:0!important;border-radius:0!important;
 padding:0!important;margin:0!important;box-shadow:none!important;font-size:inherit!important;letter-spacing:normal!important;
