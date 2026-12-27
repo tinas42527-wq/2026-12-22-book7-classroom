@@ -1291,7 +1291,7 @@ function renderJourney(){
   +'<span class="station-name">'+esc(s.name)+"</span>"
   +'<span class="station-unit">'+esc(s.unit)+"</span>"
   +'<span class="station-progress">'+doneCount(s.key)+" / "+(deck[s.key]||[]).length+" 張</span></button>").join("");
- $("#allStamps").innerHTML=allComplete()?'<div class="all-stamps">🎉 五站全部集滿章！晚餐豐盛又好吃，這張照片是很好的回憶！</div>':"";
+ $("#allStamps").innerHTML=allComplete()?'<div class="all-stamps">🎉 五站全部集滿章！逛菜市場的旅程完成了！</div>':"";
 }
 function selectStation(key){stationKey=key;currentCardId=null;renderAll();}
 function goStation(key){selectStation(key);document.getElementById("cards").scrollIntoView({behavior:"smooth"});}
