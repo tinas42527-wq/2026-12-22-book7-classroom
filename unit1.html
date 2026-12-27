@@ -2921,25 +2921,15 @@ function setTab(id,scroll){
   window.scrollTo({top:Math.max(0,y),behavior:"smooth"});}
 }
 window.setTab=setTab;
-var projBtn=document.createElement("button");
-projBtn.type="button";projBtn.className="proj-btn";
-function setProj(on){
- document.body.classList.toggle("proj-big",on);
- projBtn.classList.toggle("on",on);
- projBtn.textContent=on?"一般字體":"投影大字";
- projBtn.setAttribute("aria-pressed",on?"true":"false");
- try{localStorage.setItem("tsl-proj-big",on?"1":"0");}catch(e){}
-}
-projBtn.addEventListener("click",function(){setProj(!document.body.classList.contains("proj-big"));});
-nav.appendChild(projBtn);
+/* 單元1：投影大字已刪除（使用者決定，彈窗已可放大） */
+document.body.classList.remove("proj-big");
 function navFade(){var can=nav.scrollWidth>nav.clientWidth+2;
  nav.classList.toggle("nav-scrollable",can);
  nav.classList.toggle("nav-end",!can||nav.scrollLeft+nav.clientWidth>=nav.scrollWidth-2);}
 nav.addEventListener("scroll",navFade,{passive:true});
 window.addEventListener("resize",navFade);
 requestAnimationFrame(navFade);setTimeout(navFade,300);
-var projSaved=false;try{projSaved=localStorage.getItem("tsl-proj-big")==="1";}catch(e){}
-setProj(projSaved);
+/* 單元1不讀取其他頁面的投影大字保存狀態 */
 setTab(cur,false);
 ["goStation","openCard"].forEach(function(fn){
  if(typeof window[fn]==="function"){var orig=window[fn];
