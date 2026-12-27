@@ -872,9 +872,15 @@ background:transparent!important;box-shadow:inset 0 -2px 0 var(--accent,#7c5cbf)
 html body #sentPop .g,html body #vidPop .g{display:block!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;font-weight:800!important}
 html body #sentPop .g{font-size:clamp(30px,5.2vw,44px)!important}
 html body.proj-big #sentPop .g{font-size:clamp(38px,6vw,56px)!important}
+/* 課文彈窗中文翻譯縮小（2026-12-27 使用者紅框：語序才是重點，只套單元1）：
+   原桌機 clamp(20px,3vw,26px)、手機20px、投影大字30px，與語序太接近；
+   改桌機17px、投影19px、手機一律16px（與課文列中文同級），語序字級不變。 */
+html body #sentPop .z{font-size:17px!important;font-weight:600!important;line-height:1.55!important;margin-top:10px!important}
+html body.proj-big #sentPop .z{font-size:19px!important}
 html body #vidPop .g{font-size:clamp(24px,4vw,34px)!important}
 html body.proj-big #vidPop .g{font-size:clamp(30px,4.6vw,42px)!important}
 @media(max-width:640px){html body #sentPop .g,html body.proj-big #sentPop .g{font-size:30px!important}
+html body #sentPop .z,html body.proj-big #sentPop .z{font-size:16px!important}
 html body #vidPop .g,html body.proj-big #vidPop .g{font-size:23px!important}}
 html body #lesson .sent .g .pause,html body #sentPop .g .pause,html body #vidPop .g .pause{display:inline-block!important}
 
