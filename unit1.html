@@ -878,6 +878,8 @@ html body.proj-big #vidPop .g{font-size:clamp(30px,4.6vw,42px)!important}
 html body #vidPop .g,html body.proj-big #vidPop .g{font-size:23px!important}}
 html body #lesson .sent .g .pause,html body #sentPop .g .pause,html body #vidPop .g .pause{display:inline-block!important}
 
+html body #pop .box .ex>.g,html body #pop .box .ex>.z{display:block!important}
+html body #pop .box .ex:has(.exedit[style*="display: block"])>.g,html body #pop .box .ex:has(.exedit[style*="display: block"])>.z{display:none!important}
 html body #pop .box .imgtools,html body.proj-big #pop .box .imgtools{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:center!important;gap:6px!important;margin-top:6px!important;min-height:34px!important}
 html body #pop .box .imgtools .imgbtn,html body #pop .box .imgtools button,
 html body.proj-big #pop .box .imgtools .imgbtn,html body.proj-big #pop .box .imgtools button{
@@ -981,7 +983,7 @@ html body #pop .box .imgtools button.edit-switch[aria-checked="true"] .es-knob{t
 <button class="x" onclick="closePop()" aria-label="關閉">✕</button>
 <div class="badge2" id="popbadge"></div><div class="word" id="popword"></div>
 <div id="popbody"><div class="noimg">載入中…</div></div>
-<div class="ex"><div class="exhead"><div class="lab">例句<span class="small" id="popExMark"></span></div></div><div class="g" id="popExG"></div><div class="z" id="popExZ"></div><div class="exedit" id="popExEdit" style="display:none"></div><p class="small exmsg" id="popExMsg"></p></div>
+<div class="ex"><div class="exhead"><div class="lab">例句<span class="small" id="popExMark"></span></div></div><div class="g" id="popExG"></div><div class="z" id="popExZ"></div><div class="exedit" id="popExEdit" style="display: none"></div><p class="small exmsg" id="popExMsg"></p></div>
 <div class="popnav"><button type="button" onclick="navPop(-1)" aria-label="上一個詞彙">‹ 上一個</button><span class="popcount" id="popCount"></span><button type="button" onclick="navPop(1)" aria-label="下一個詞彙">下一個 ›</button></div>
 </div></div>
 <script>
@@ -1285,6 +1287,13 @@ openVidPop=function(mode){_u1OpenVidPop(mode);
  document.querySelectorAll("#video .vid-btns .vid-btn").forEach((b,i)=>{
   const on=(mode==="lesson"&&i===0)||(mode==="start"&&i===1);
   b.classList.toggle("is-on",on);b.setAttribute("aria-pressed",on?"true":"false");});};
+/* 單元1例句消失修復：showVocab 先 renderExample 才把編輯開關放進彈窗，
+   圖片載入完成後再補 renderExample 一次，確保例句文字與開關狀態都同步；
+   編輯中或已換詞/關閉彈窗時不重繪，避免蓋掉正在編輯的內容。 */
+const _u1ShowVocab=showVocab;
+showVocab=async function(w,src){await _u1ShowVocab(w,src);
+ try{const p=document.querySelector("#pop");
+  if(p&&p.style.display==="grid"&&popWord===w&&!exEditing)renderExample(w);}catch(_){}};
 
 /* video */
 let vTimer=null,vLoadCb=null;
