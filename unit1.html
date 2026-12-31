@@ -2964,7 +2964,7 @@ function editLine(i,k,v){const cur=edited[i]||{role:U.script[i][0],g:U.script[i]
  cur.role=U.script[i][0];cur[k]=unfill(v,i);edited[i]=cur;
  if(cur.g===U.script[i][1]&&cur.z===U.script[i][2])delete edited[i];save();}
 fixSel(-1,false);renderCats();renderScript();loadScriptCloud();
-/* ===== 單元1：所有可編輯部分均可刪除（2026-12-31 使用者指定，只套單元1）=====
+/* ===== 所有可編輯部分均可刪除（2026-12-31 單元1先行確認，2027-01-01 擴大全部單元）=====
    刪除一律先 confirm、只在編輯模式顯示刪除鈕、寫 tombstone（gone）同步雲端，
    重新整理/其他裝置不會被預設復活；還原預設可救回已刪除項目。
    tombstone 形狀與舊版相容（舊快取頁面不會當機，只會暫時顯示預設/空行）。
