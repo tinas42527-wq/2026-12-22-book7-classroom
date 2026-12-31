@@ -2979,6 +2979,175 @@ _st.textContent=".u1del{min-height:34px;padding:6px 12px;font-size:13.5px;font-w
 document.head.appendChild(_st);
 function u1ConfirmDel(what,extra){return confirm("確定要刪除"+what+"嗎？\n\n"+(extra||"刪除後會同步到雲端，重新整理也不會回來；想救回可用「還原預設」。")+"\n按「取消」不會有任何改變。");}
 
+/* ---------- 可全部刪到空（2026-01-01 使用者：不需要保留 1 題，可以全部刪）----------
+   空清單一律顯示空狀態＋新增/還原入口；計數 0/0、不 NaN。
+   空陣列在 Firebase 會被丟棄，課文/詞彙/類別另寫 empty/catsEmpty 標記當 tombstone，
+   重新整理/其他裝置不會被預設復活；還原預設可救回全部。
+   原本有 confirm 的刪除保留 confirm；原本無 confirm 的（課文句/詞彙/範例/選項）維持無 confirm。 */
+var _st2=document.createElement("style");_st2.id="u1EmptyCss";
+_st2.textContent=".u1empty{border:1.5px dashed var(--line,#d8c9e8);border-radius:16px;padding:16px;margin:10px 0;background:rgba(255,255,255,.55);color:var(--dark,#333876);font-weight:600;line-height:1.6}"
++".u1empty button{margin-top:8px;margin-right:8px}";
+document.head.appendChild(_st2);
+function u1EmptyHtml(text,btnHtml){return '<div class="u1empty"><div>'+text+'</div>'+(btnHtml||"")+'</div>';}
+const _u1HeroBadges=document.querySelectorAll(".hero-meta span");
+const _u1HeroPatText=_u1HeroBadges[4]?_u1HeroBadges[4].textContent:"";
+function u1HeroBadge(i,t){if(_u1HeroBadges[i])_u1HeroBadges[i].textContent=t;}
+
+/* 課文：可刪到 0 句；編輯模式新增欄位常駐、還原預設常駐 */
+normLesson=function(a){if(!Array.isArray(a))return null;
+ const out=a.map(x=>Array.isArray(x)?{g:String(x[0]||"").trim(),z:String(x[1]||"").trim()}
+   :(x&&typeof x==="object"?{g:String(x.g||"").trim(),z:String(x.z||"").trim()}:null))
+  .filter(x=>x&&x.g);
+ return out;};
+function lessonPayload(){const p={lesson:lessonList.map(x=>[x.g.trim(),x.z.trim()]),ts:lessonTs};
+ if(!lessonList.length)p.empty=true;return p;}
+renderLesson=function(){const lc=$("#lessonCount");if(lc)lc.textContent="課文 "+lessonList.length+" 句";
+ const m=$("#lessonMark");if(m)m.textContent=(lessonEditing&&lessonIsEdited())?"（已修改）":"";
+ setEditSwitch($("#lessonEditBtn"),"編輯",lessonEditing,"編輯課文");
+ if(!lessonList.length&&typeof closeSentPop==="function")closeSentPop();
+ if(!lessonEditing){
+  if(!lessonList.length){
+   $("#lessonBox").innerHTML=u1EmptyHtml("課文目前沒有句子（0 句）。開啟上方「編輯」可新增一句，或還原預設救回。",
+    '<button onclick="resetLesson()">還原預設課文</button>');
+  }else{
+   $("#lessonBox").innerHTML=''+lessonList.map((x,i)=>{
+    const vid=i<U.times.length?'<button onclick="playSentence('+i+')">▶ 影片</button>'
+     :'<button disabled title="新增的句子沒有對應的影片時間">無影片時間</button>';
+    return '<div class="sent sent-click" data-sent="'+i+'" onclick="sentCardClick(event,'+i+')" title="點句子放大看"><div style="flex:1"><div class="g">'+glossHtml(x.g)+'</div>'
+     +(x.z?'<div class="z">'+lEsc(x.z)+'</div>':"")+'</div>'+vid+'</div>';}).join("");
+  }
+  if(sentPopIdx>=0)renderSentPop();
+  if(typeof refreshVidPopText==="function")refreshVidPopText();
+  return;}
+ $("#lessonBox").innerHTML=''+lessonList.map((x,i)=>{
+  const vid=i<U.times.length?'<button onclick="playSentence('+i+')">▶ 影片</button>'
+   :'<button disabled title="新增的句子沒有對應的影片時間">無影片時間</button>';
+  return '<div class="sent"><div style="flex:1">'
+   +'<input type="text" data-lesson="'+i+':g" value="'+lEsc(x.g)+'" placeholder="手語語序" oninput="lessonText('+i+',\'g\',this.value,true)" onchange="lessonText('+i+',\'g\',this.value)">'
+   +'<input type="text" data-lesson="'+i+':z" value="'+lEsc(x.z)+'" placeholder="中文翻譯（可留空）" oninput="lessonText('+i+',\'z\',this.value,true)" onchange="lessonText('+i+',\'z\',this.value)"></div>'
+   +'<div>'+vid+'<button onclick="delLesson('+i+')" title="刪除這一句">✕</button></div></div>';}).join("")
+  +'<div class="ordedit"><b style="color:var(--dark)">新增一句（加在課文最後）</b>'
+   +(lessonList.length?"":'<p class="small">課文目前是空的（0 句），在下方新增第一句，或按「還原預設」救回。</p>')
+   +'<label>手語語序</label><input type="text" id="newLessonG" placeholder="例：我們 一起 吃飯。">'
+   +'<label>中文翻譯（可留空）</label><input type="text" id="newLessonZ" placeholder="例：我們一起吃飯。">'
+   +'<div style="margin-top:10px"><button class="primary" onclick="addLesson()">＋新增這一句</button> '
+   +'<button onclick="resetLesson()">還原預設</button></div>'
+   +'</div>';};
+saveLesson=function(note){lessonDirty=true;lessonTs=Date.now();
+ try{localStorage.setItem(LLS,JSON.stringify(lessonPayload()));}catch(_){}
+ const msg=$("#lessonMsg");if(msg)msg.textContent=(note?note+"・":"")+"保存到雲端中…";
+ clearTimeout(lessonSaveTimer);
+ lessonSaveTimer=setTimeout(async()=>{const payload=lessonPayload();
+  try{await fbPut(LESSON_CLOUD,payload);
+   if(msg)msg.textContent=(note?note+"・":"")+"✓ 已保存";
+  }catch(e){if(msg)msg.textContent=(note?note+"・":"")+"已保存（本機，雲端失敗，連上網路後再改一次就會同步）";}},600);};
+loadLessonCloud=async function(){try{const d=await roomCloudData(FB+LESSON_CLOUD);
+  if(lessonDirty)return;
+  const nl=d?(d.empty?[]:normLesson(d.lesson)):null;
+  if(d&&nl!==null&&(d.empty||Array.isArray(d.lesson))){
+   if((d.ts||0)>=lessonTs){lessonList=nl;lessonTs=d.ts||0;
+    try{localStorage.setItem(LLS,JSON.stringify(lessonPayload()));}catch(_){}
+    renderLesson();const msg=$("#lessonMsg");if(msg&&lessonIsEdited())msg.textContent="已載入雲端課文 ✓";}
+   else saveLesson();}
+  else if(lessonTs)saveLesson();
+ }catch(e){}};
+delLesson=function(i){if(i<0||i>=lessonList.length)return;
+ lessonList.splice(i,1);renderLesson();saveLesson("已刪除一句");};
+
+/* 詞彙：可刪到 0 個；編輯模式新增欄位＋還原預設常駐 */
+normVocab=function(a){if(!Array.isArray(a))return null;
+ return a.filter(w=>typeof w==="string"&&w.trim()).map(w=>w.trim());};
+readVocabLocal=function(key){try{const sv=JSON.parse(localStorage.getItem(key)||"null");
+  if(Array.isArray(sv)){const cl=normVocab(sv);return cl!==null?{vocab:cl,ts:1}:null;}
+  if(sv&&typeof sv==="object"){if(sv.deleted)return {deleted:true,ts:sv.ts||0};
+   if(sv.empty)return {vocab:[],empty:true,ts:sv.ts||0};
+   const cl=normVocab(sv.vocab);if(cl!==null)return {vocab:cl,ts:sv.ts||0};}
+ }catch(_){}return null;};
+vocabPayload=function(){return vocabDeleted?{deleted:true,ts:vocabTs}
+ :(vocabList.length?{vocab:[...vocabList],ts:vocabTs}:{vocab:[],empty:true,ts:vocabTs});};
+syncVocab=async function(note){try{const d=await roomCloudData(FB+VOCAB_CLOUD);const cts=(d&&d.ts)||0;vocabCloudTs=Math.max(vocabCloudTs,cts);
+  const cloudList=d&&!d.deleted?(d.empty?[]:normVocab(d.vocab)):null;
+  if(d&&(d.deleted||cloudList!==null)&&!vocabDirty&&cts>=vocabTs){
+   vocabTs=cts;vocabDeleted=!!d.deleted;vocabList=vocabDeleted?[...U.vocab]:cloudList;
+   persistVocab();renderVocab();
+   if(vocabEditing)setVocabMsg("已載入雲端詞彙 ✓（編輯中的清單沒有被覆蓋，儲存後以你的清單為準）");
+   else if(note)setVocabMsg(note+"・✓ 已保存");
+   return;}
+  if(vocabTs>0){
+   if(vocabDirty&&cts>=vocabTs){vocabTs=cts+1;persistVocab();}
+   persistVocab();
+   if(vocabTs>cts||vocabDirty)await fbPut(VOCAB_CLOUD,vocabPayload());}
+  vocabDirty=false;
+  if(note)setVocabMsg(note+"・✓ 已保存");
+ }catch(e){if(note)setVocabMsg(note+"・已保存（本機，雲端失敗，連上網路後再改一次就會同步）");}};
+renderVocab=function(){io.disconnect();u1HeroBadge(1,"詞彙 "+vocabList.length+" 個");
+ if(!vocabList.length){
+  $("#vocabGrid").innerHTML=u1EmptyHtml("詞彙目前是空的（0 個）。開啟上方「編輯詞彙」可新增詞彙，或還原預設救回。",
+   '<button onclick="resetVocab()">還原預設詞彙</button>');
+ }else{
+  $("#vocabGrid").innerHTML=vocabList.map(w=>'<div class="card" data-w="'+vEsc(w)+'"><div class="noimg">載入中…</div><div class="w">'+vEsc(w)+'</div></div>').join("");
+  $$("#vocabGrid .card").forEach(c=>{c.onclick=()=>showVocab(c.dataset.w,c.dataset.src);io.observe(c);});
+ }
+ $("#vocabMark").textContent=(vocabEditing&&vocabIsEdited())?"（已修改）":"";};
+const _u1RenderVocabEdit=renderVocabEdit;
+renderVocabEdit=function(msg){_u1RenderVocabEdit(msg);
+ if(!editVocab.length){const box=$("#vocabEdit .ordedit");
+  if(box)box.insertAdjacentHTML("afterbegin",'<p class="small">詞彙目前是空的（0 個）。在下方新增詞彙，或按「還原預設」救回。</p>');}};
+saveVocab=function(fromFinish){syncEditVocab();
+ const seen=new Set(),cl=[];
+ editVocab.map(w=>w.trim()).filter(Boolean).forEach(w=>{if(!seen.has(w)){seen.add(w);cl.push(w);}});
+ vocabList=cl;editVocab=[...cl];vocabDeleted=cl.length?!vocabIsEdited():false;
+ renderVocab();if(!fromFinish)renderVocabEdit("詞彙・保存到雲端中…");
+ saveVocabCloud("詞彙");return true;};
+
+/* 句型範例：可刪到 0 句（公式還在，編輯模式可新增）；雲端 examples 空陣列被丟棄也認得 */
+normPattern=function(v){if(!v||typeof v!=="object"||v.deleted||v.gone)return null;
+ const formula=String(v.formula||"").trim();if(!formula)return null;
+ const raw=Array.isArray(v.examples)?v.examples
+  :(v.examples&&typeof v.examples==="object"?Object.keys(v.examples).sort((a,b)=>a-b).map(k=>v.examples[k]):[]);
+ const examples=raw.map(e=>{
+   let g="",z="",imgId="";
+   if(Array.isArray(e)){g=e[0];z=e[1];imgId=e[2]||"";}
+   else if(e&&typeof e==="object"){g=e.g;z=e.z;imgId=e.imgId||"";}
+   else return null;
+   g=String(g||"").trim();z=String(z||"").trim();imgId=String(imgId||"").trim();
+   if(!/^[A-Za-z0-9_-]{1,80}$/.test(imgId))imgId="";
+   return imgId?[g,z,imgId]:[g,z];})
+  .filter(e=>e&&e[0]);
+ return {title:String(v.title||"").trim(),formula:formula,examples:examples};};
+delPatExample=function(j){const p=patList[curPat];
+ if(!p||patGone(curPat)||j<0||j>=p.examples.length)return;
+ p.examples.splice(j,1);savePattern("已刪除範例");renderPattern(curPat);};
+togglePatEdit=function(){
+ if(!patAlive().length){patEditing=false;
+  patMsg="句型目前是空的，按「還原預設」可救回全部句型。";renderPattern(curPat);return;}
+ if(patEditing){const p=patList[curPat];p.title=p.title.trim();p.formula=p.formula.trim();
+  p.examples.forEach(e=>{e[0]=e[0].trim();e[1]=e[1].trim();});
+  patEditing=false;patMsg="";renderPattern(curPat);savePattern();return;}
+ patEditing=true;patMsg="";renderPattern(curPat);};
+addPatExample=function(){const p=patList[curPat];
+ if(!p||patGone(curPat)||!$("#newPatG"))return;
+ const g=$("#newPatG").value.trim(),z=$("#newPatZ").value.trim();
+ if(!g){patMsg="請先輸入新增範例的手語語序";renderPattern(curPat);return;}
+ p.examples.push([g,z]);patDraftG="";patDraftZ="";savePattern("已新增範例");renderPattern(curPat);};
+patExample=function(j,k,v,live){const p=patList[curPat];
+ if(!p||patGone(curPat)||!p.examples[j])return;
+ const idx=k==="g"?0:1;
+ if(live){if(k==="g"&&!v.trim())return;
+  if(p.examples[j][idx]===v)return;
+  p.examples[j][idx]=v;savePattern();return;}
+ v=v.trim();
+ if(k==="g"&&!v){patMsg="範例手語語序不能空白，這一句沒有改";const e=$("#patMsg");if(e)e.textContent=patMsg;return;}
+ if(p.examples[j][idx].trim()===v){p.examples[j][idx]=v;return;}
+ p.examples[j][idx]=v;savePattern();};
+
+/* 綜合活動彈窗：全部段落都空時不開空白彈窗 */
+const _u1PaintSlotPop=paintSlotPop;
+paintSlotPop=function(){if(!actPopSteps().length){closeSlotPop();return;}_u1PaintSlotPop();};
+openActPopAt=function(idx){if(slotEditing||patEditing)return;
+ if(!actPopSteps().length)return;
+ ensureSlotPop();actPopGoIdx(idx);slotPopEl.classList.add("open");};
+
 /* ---------- 詞彙例句刪除＋詞彙圖片刪除（彈窗編輯模式） ---------- */
 exampleOf=function(w){const e=exEdited[w];if(e&&e.gone)return ["",""];return exValid(e)?[e.g,e.z||""]:defaultExampleOf(w);};
 exIsEdited=function(w){const e=exEdited[w];if(e&&e.gone)return true;if(!exValid(e))return false;const d=defaultExampleOf(w);return e.g!==d[0]||(e.z||"")!==d[1];};
@@ -3062,7 +3231,13 @@ renderPatBtns=function(){$("#patternBtns").innerHTML=patAlive().map(i=>{const p=
  +'" aria-label="編輯句型開關，目前'+(patEditing?"編輯中":"未編輯")+'" onclick="togglePatEdit()">'
  +editSwitchHtml("編輯",patEditing)+'</button>'
  +'<button class="pat-tool" onclick="resetPattern()">還原預設</button>';};
-renderPattern=function(i){if(patGone(i)){const a=patAlive();i=a.length?a[0]:i;}curPat=i;renderPatBtns();const p=patList[i];
+renderPattern=function(i){const _alive=patAlive();
+ u1HeroBadge(4,_alive.length?_u1HeroPatText:"句型 0 組");
+ if(!_alive.length){curPat=(i>=0&&i<DEFAULT_PATTERNS.length)?i:0;patEditing=false;renderPatBtns();
+  $("#patterns").innerHTML='<div class="patmsg" id="patMsg">'+lEsc(patMsg)+'</div>'
+   +u1EmptyHtml("句型目前是空的（0 / 0 組）。按「還原預設」可救回全部句型。",
+    '<button onclick="resetPattern()">還原預設句型</button>');return;}
+ if(patGone(i))i=_alive[0];curPat=i;renderPatBtns();const p=patList[i];
  let h='<div class="task-head"><h3 class="pathead" style="margin:0">'
   +(p.title?lEsc(p.title)+"：":"")+lEsc(p.formula)
   +' <span class="small" id="patMark">'+((patEditing&&patIsEdited(i))?"（已修改）":"")+'</span></h3></div>'
@@ -3082,14 +3257,17 @@ renderPattern=function(i){if(patGone(i)){const a=patAlive();i=a.length?a[0]:i;}c
      +'<label class="imgbtn">上傳圖片<input type="file" accept="image/*" hidden onchange="uploadPatImg(this,'+j+')"></label>'
      +'<button type="button" onclick="removePatImg('+j+')"'+(e[2]?"":" disabled")+'>移除圖片</button>'
      +'<button onclick="delPatExample('+j+')" title="刪除這個範例">✕ 刪除範例 '+(j+1)+'</button></div>').join("")
+   +(p.examples.length?"":'<p class="small">範例目前是空的（0 句），在下方新增範例。</p>')
    +'<label>新增範例手語語序</label><input type="text" id="newPatG" value="'+lEsc(patDraftG)+'" oninput="patDraftG=this.value" placeholder="例：媽媽 想 吃 水餃。">'
    +'<label>新增範例中文翻譯（可留空）</label><input type="text" id="newPatZ" value="'+lEsc(patDraftZ)+'" oninput="patDraftZ=this.value" placeholder="例：媽媽想吃水餃。">'
    +'<div style="margin-top:10px"><button class="primary" onclick="addPatExample()">＋新增範例</button> '
    +'<button type="button" class="u1del" onclick="deletePattern()">✕ 刪除整個句型</button></div>'
    +'</div>';
  }else{
-  h+=p.examples.map(e=>'<div class="patex">'+patImgHtml(e)+'<div class="g">'+lEsc(glossSep(e[0]))+'</div>'
-   +(e[1]?'<div class="z">'+lEsc(e[1])+'</div>':"")+'</div>').join("");
+  h+=p.examples.length?p.examples.map(e=>'<div class="patex">'+patImgHtml(e)+'<div class="g">'+lEsc(glossSep(e[0]))+'</div>'
+   +(e[1]?'<div class="z">'+lEsc(e[1])+'</div>':"")+'</div>').join("")
+   :u1EmptyHtml("範例 0 / 0，目前沒有範例。開啟上方「編輯」可新增範例，或按「還原預設」。",
+     '<button onclick="resetPattern()">還原預設</button>');
  }
  $("#patterns").innerHTML=h;hydratePatImgs($("#patterns"));};
 switchPattern=function(i){if(patGone(i))return;patEditing=false;patMsg="";patDraftG="";patDraftZ="";renderPattern(i);};
@@ -3106,11 +3284,11 @@ savePattern=function(note){const i=curPat;if(patGone(i))return;patDirty[i]=true;
  clearTimeout(patSaveTimer);
  patSaveTimer=setTimeout(()=>syncPatterns(note),600);};
 window.deletePattern=function(){const i=curPat;
- if(patAlive().length<=1){patMsg="句型至少保留一組喔";renderPattern(curPat);return;}
+ if(patGone(i))return;
  if(!u1ConfirmDel("整個"+(PAT_CN[i]||"句型")+"（含全部範例）"))return;
  patEdited[i]={gone:true,ts:Math.max(Date.now(),((patEdited[i]||{}).ts||0)+1,patCloudTs+1)};
  patDirty[i]=true;persistPatterns();patEditing=false;patDraftG="";patDraftZ="";
- const a=patAlive();curPat=a[0];
+ const a=patAlive();curPat=a.length?a[0]:i;
  patMsg="已刪除整個句型・保存到雲端中…";renderPattern(curPat);
  clearTimeout(patSaveTimer);patSaveTimer=setTimeout(()=>syncPatterns("已刪除整個句型"),600);};
 resetPattern=function(){const gone=DEFAULT_PATTERNS.map((_,i)=>i).filter(i=>patGone(i));
@@ -3136,7 +3314,10 @@ normSlotEdited=function(o){const out={};if(!o||typeof o!=="object")return out;
   else if(typeof e.qg==="string"&&e.qg.trim()&&typeof e.ag==="string"&&e.ag.trim())
    out[k]={qg:e.qg,qz:e.qz||"",ag:e.ag,az:e.az||"",ts:e.ts||1};});
  return out;};
-slotEditHtml=function(){const q=slotQA(curSlot,curQ),a=slotAlive(curSlot),pos=a.indexOf(curQ);
+slotEditHtml=function(){const a=slotAlive(curSlot),pos=a.indexOf(curQ);
+ if(!a.length)return u1EmptyHtml("這一段目前沒有題目（0 / 0 題）。按「還原預設」可救回全部題目。",
+  '<button onclick="resetSlotQ()">還原預設題目</button>');
+ const q=slotQA(curSlot,curQ);
  return '<div class="ordedit"><b style="color:var(--dark)">編輯本題（'+U.slots[curSlot][0]+' 第 '+(pos+1)+' 題）</b>'
  +'<label>題目手語語序</label><input type="text" id="sqg" value="'+slotEsc(q.qg)+'">'
  +'<label>題目中文翻譯（可留空）</label><input type="text" id="sqz" value="'+slotEsc(q.qz)+'">'
@@ -3159,13 +3340,13 @@ saveSlotQ=function(closeAfter){if(slotGone(curSlot,curQ)){slotEditMsg="本題已
  slotDirty[k]=true;saveSlotEdited();
  slotEditMsg="本題・保存到雲端中…";renderSlot(curSlot,true);saveSlotsCloud("本題");return true;};
 window.deleteSlotQ=function(){const a=slotAlive(curSlot);
- if(a.length<=1){slotEditMsg="這一段至少保留一題喔";renderSlot(curSlot,true);return;}
+ if(!a.length||slotGone(curSlot,curQ))return;
  const pos=a.indexOf(curQ);
  if(!u1ConfirmDel(U.slots[curSlot][0]+"第 "+(pos+1)+" 題"))return;
  const k=curSlot+"-"+curQ;
  slotEdited[k]={gone:true,ts:Math.max(Date.now(),((slotEdited[k]||{}).ts||0)+1,slotCloudTs+1)};
  slotDirty[k]=true;saveSlotEdited();slotEditing=false;
- const na=slotAlive(curSlot);curQ=na[Math.min(pos,na.length-1)];
+ const na=slotAlive(curSlot);curQ=na.length?na[Math.min(pos,na.length-1)]:0;
  slotEditMsg="已刪除本題・保存到雲端中…";renderSlot(curSlot,true);saveSlotsCloud("已刪除本題");};
 resetSlotQ=function(){const a=slotAlive(curSlot),pos=a.indexOf(curQ);
  const gone=U.slots[curSlot][2].map((_,j)=>j).filter(j=>slotGone(curSlot,j));
@@ -3177,9 +3358,27 @@ resetSlotQ=function(){const a=slotAlive(curSlot),pos=a.indexOf(curQ);
   slotDirty[k]=true;});
  saveSlotEdited();
  slotEditMsg="已還原預設題目・保存到雲端中…";renderSlot(curSlot,true);saveSlotsCloud("已還原預設題目");};
+toggleSlotEdit=function(){
+ if(!slotAlive(curSlot).length){slotEditing=false;slotEditMsg="";renderSlot(curSlot,true);return;}
+ if(slotEditing){if(saveSlotQ(true))return;return;}
+ slotEditing=true;slotEditMsg="";renderSlot(curSlot,true);};
 renderSlot=function(i,keepQ){curSlot=i;if(!keepQ){curQ=0;slotEditing=false;slotEditMsg="";}$$("#slotBtns button").forEach((b,j)=>b.classList.toggle("sel",j===i));
  const s=U.slots[i];slotFixQ(i);
- const a=slotAlive(i),pos=a.indexOf(curQ),q=slotQA(i,curQ);
+ const a=slotAlive(i),pos=a.indexOf(curQ);
+ if(!a.length){slotEditing=false;
+  $("#slotBox").innerHTML='<h3 class="slothead">'+s[0]+'</h3><p class="slotdesc">'+s[1]+'</p>'
+   +'<div class="slotwrap"><div class="slotimgcol">'
+   +slotGalHtml(i)
+   +'<div class="imgtools"><label class="imgbtn">新增圖片（可多選）<input type="file" accept="image/*" multiple hidden onchange="uploadSlotImg(this)"></label><button type="button" onclick="openLibPickerSlot()">從雲端圖庫選</button><span class="small" id="slotImgMsg"></span>'
+   +'<div class="qnav"><button disabled>← 上一題</button>'
+   +'<button disabled>下一題 →</button></div></div>'
+   +'</div><div class="slotqcol"><div class="qhead"><div class="qcount">第 0 / 0 題</div><div class="qtools">'
+   +'<button onclick="resetSlotQ()">還原預設</button></div></div>'
+   +u1EmptyHtml("這一段目前沒有題目（0 / 0 題）。按「還原預設」可救回全部題目。",
+     '<button onclick="resetSlotQ()">還原預設題目</button>')
+   +'<p class="small" id="slotEditMsg">'+slotEsc(slotEditMsg||"")+'</p>'
+   +'</div></div>';return;}
+ const q=slotQA(i,curQ);
  $("#slotBox").innerHTML='<h3 class="slothead">'+s[0]+'</h3><p class="slotdesc">'+s[1]+'</p>'
   +'<div class="slotwrap"><div class="slotimgcol">'
   +slotGalHtml(i)
@@ -3192,9 +3391,11 @@ renderSlot=function(i,keepQ){curSlot=i;if(!keepQ){curQ=0;slotEditing=false;slotE
   +(slotEditing?slotEditHtml():'')
   +'<div class="qa'+(slotEditing?'':' slotclick')+'" onclick="openSlotPop(event)"><div class="q">'+qaHtml(q.qg,q.qz)+'</div><button onclick="toggleSlotAns(this)">看答案</button><div class="a">'+qaHtml(q.ag,q.az)+'</div></div>'
   +'</div></div>';};
-slotQ=function(d){const a=slotAlive(curSlot),pos=a.indexOf(curQ);
+slotQ=function(d){const a=slotAlive(curSlot);if(!a.length)return;
+ const pos=a.indexOf(curQ);
  const np=Math.max(0,Math.min(a.length-1,pos+d));slotQTo(a[np]);};
-slotQTo=function(j){curQ=j;slotFixQ(curSlot);slotEditing=false;slotEditMsg="";renderSlot(curSlot,true);};
+slotQTo=function(j){const a=slotAlive(curSlot);if(!a.length)return;
+ curQ=a.includes(j)?j:a[0];slotFixQ(curSlot);slotEditing=false;slotEditMsg="";renderSlot(curSlot,true);};
 actPopSteps=function(){const steps=[];
  patAlive().forEach(i=>{const p=patList[i],sec=PAT_CN[i]||("句型"+(i+1));
   if(!p.examples.length)steps.push({kind:"patExample",pat:i,ex:-1,sec:"pat"+i,secLabel:sec,local:"例句 0 / 0"});
@@ -3223,14 +3424,27 @@ normOrderEdited=function(o){const out={};if(!o||typeof o!=="object")return out;
   else if(e.deleted)out[k]={deleted:true,ts:e.ts||1};
   else if(validQ(e))out[k]={zh:e.zh.trim(),toks:e.toks.map(t=>t.trim()),ts:e.ts||1};});
  return out;};
-renderQ=function(){orderFixQi();const q=QUESTIONS[qi],a=orderAlive(),pos=a.indexOf(qi);
+renderQ=function(){orderFixQi();const a=orderAlive(),pos=a.indexOf(qi);
+ u1HeroBadge(3,"語序練習 "+a.length+" 題");
+ if(!a.length){placed=[];pool=[];orderEditing=false;
+  setEditSwitch($("#orderEditBtn"),"編輯答案",false,"編輯本題答案");
+  $("#qTitle").textContent="第 0 / 0 題";
+  $("#qZh").textContent="語序練習目前沒有題目。";
+  $("#score").textContent="得分 0 / 0";
+  $("#ansBox").innerHTML=u1EmptyHtml("語序練習目前沒有題目（0 / 0 題）。按「還原預設」可救回全部題目。",
+   '<button onclick="resetOrderQ()">還原預設題目</button>');
+  $("#tokBox").innerHTML="";
+  const _oe=$("#orderEdit");if(_oe)_oe.style.display="none";
+  return;}
+ const q=QUESTIONS[qi];
  placed=[];pool=shuffled(q.toks.map((t,i)=>({t,i})));
  $("#qTitle").textContent="第 "+(pos+1)+" / "+a.length+" 題"+((orderEditing&&validQ(orderEdited[qi]))?"（已修改）":"");
  $("#qZh").textContent=q.zh;$("#orderMsg").textContent="";
  $("#score").textContent="得分 "+a.filter(i=>done[i]).length+" / "+a.length;
  if(orderEditing)renderOrderEdit();
  drawToks();};
-checkOrder=function(){const q=QUESTIONS[qi];
+checkOrder=function(){if(!orderAlive().length){$("#orderMsg").textContent="語序練習目前沒有題目，按「還原預設」可救回。";return;}
+ const q=QUESTIONS[qi];
  if(placed.length<q.toks.length){$("#orderMsg").textContent="還沒排完喔";return;}
  const ok=placed.every((p,i)=>p.t===q.toks[i]);
  const right=placed.filter((p,i)=>p.t===q.toks[i]).length;
@@ -3238,9 +3452,11 @@ checkOrder=function(){const q=QUESTIONS[qi];
  $("#score").textContent="得分 "+a.filter(i=>done[i]).length+" / "+a.length;
  if(ok){$("#orderMsg").textContent="答對了！🎉";confetti();}
  else $("#orderMsg").textContent="有 "+right+" 張卡位置正確，再試試看。";};
-moveQ=function(d){const a=orderAlive(),pos=a.indexOf(qi);
+moveQ=function(d){const a=orderAlive();if(!a.length)return;
+ const pos=a.indexOf(qi);
  qi=a[(pos+d+a.length)%a.length];renderQ();};
 toggleOrderEdit=function(){
+ if(!orderAlive().length){orderEditing=false;renderQ();return;}
  if(orderEditing){if(!saveOrderQ(true))return;
   orderEditing=false;setEditSwitch($("#orderEditBtn"),"編輯答案",false,"編輯本題答案");
   $("#qTitle").textContent="第 "+(orderPos()+1)+" / "+orderAlive().length+" 題";
@@ -3265,7 +3481,8 @@ renderOrderEdit=function(){const q=QUESTIONS[qi];
  +'<button type="button" class="u1del" onclick="deleteOrderQ()">✕ 刪除本題</button></div>'
  +'</div>';};
 closeOrderEdit=function(){orderEditing=false;setEditSwitch($("#orderEditBtn"),"編輯答案",false,"編輯本題答案");
- const _qt=$("#qTitle");if(_qt)_qt.textContent="第 "+(orderPos()+1)+" / "+orderAlive().length+" 題";
+ const _qt=$("#qTitle"),_a=orderAlive();
+ if(_qt)_qt.textContent=_a.length?("第 "+(orderPos()+1)+" / "+_a.length+" 題"):"第 0 / 0 題";
  $("#orderEdit").style.display="none";};
 saveOrderQ=function(fromFinish){if(orderGone(qi)){const m="本題已刪除，請先還原預設再編輯";$("#orderMsg").textContent=m;return false;}
  syncEditToks();
@@ -3283,13 +3500,12 @@ saveOrderQ=function(fromFinish){if(orderGone(qi)){const m="本題已刪除，請
  const om=$("#orderMsg");if(om&&om.scrollIntoView)om.scrollIntoView({block:"nearest"});
  return true;};
 window.deleteOrderQ=function(){const a=orderAlive();
- if(a.length<=1){const m="語序練習至少保留一題喔";$("#orderMsg").textContent=m;
-  const em=$("#ordEditMsg");if(em)em.textContent=m;return;}
+ if(!a.length||orderGone(qi))return;
  const pos=a.indexOf(qi);
  if(!u1ConfirmDel("語序練習第 "+(pos+1)+" 題"))return;
  orderEdited[qi]={gone:true,ts:Math.max(Date.now(),((orderEdited[qi]||{}).ts||0)+1,orderCloudTs+1)};
  orderDirty[qi]=true;saveOrderEdited();delete done[qi];
- const na=orderAlive();qi=na[Math.min(pos,na.length-1)];
+ const na=orderAlive();qi=na.length?na[Math.min(pos,na.length-1)]:qi;
  closeOrderEdit();renderQ();saveOrderCloud("已刪除本題");};
 resetOrderQ=function(){const gone=DEFAULT_QUESTIONS.map((_,i)=>i).filter(i=>orderGone(i));
  const ok=gone.length?confirm("確定要還原預設答案嗎？\n\n這會清除老師自己改的內容，已刪除的 "+gone.length+" 題也會一起還原，無法復原。\n按「取消」不會有任何改變。")
@@ -3303,6 +3519,19 @@ resetOrderQ=function(){const gone=DEFAULT_QUESTIONS.map((_,i)=>i).filter(i=>orde
  saveOrderEdited();editToks=[...QUESTIONS[qi].toks];
  if(orderEditing)closeOrderEdit();renderQ();
  saveOrderCloud("已還原預設答案");};
+showAns=function(){if(!orderAlive().length){$("#orderMsg").textContent="語序練習目前沒有題目，按「還原預設」可救回。";return;}
+ $("#orderMsg").textContent="答案："+glossSep(QUESTIONS[qi].toks.join(" "));};
+resetOrder=function(){placed=[];
+ if(!orderAlive().length){renderQ();return;}
+ drawToks();$("#orderMsg").textContent="";};
+const _u1DrawToks=drawToks;
+drawToks=function(){if(!orderAlive().length){placed=[];pool=[];
+  $("#ansBox").innerHTML=u1EmptyHtml("語序練習目前沒有題目（0 / 0 題）。按「還原預設」可救回全部題目。",
+   '<button onclick="resetOrderQ()">還原預設題目</button>');
+  $("#tokBox").innerHTML="";return;}
+ _u1DrawToks();};
+place=function(k){if(Date.now()<suppressClickUntil||!pool[k]||placed.includes(pool[k]))return;
+ placed.push(pool[k]);drawToks();};
 syncOrder=async function(note){try{const cloud=(await roomCloudData(FB+ORDER_CLOUD))||{};const m=mergeOrder(cloud);
   orderEdited=m.merged;saveOrderEdited();rebuildQuestions();
   if(m.localNewer)await fbPut(ORDER_CLOUD,orderEdited);
@@ -3328,9 +3557,12 @@ function inferCatOrig(cats,saved){
   let idx=DEFAULT_CATS.findIndex((d,i)=>!used.has(i)&&d[0]===c[0]&&JSON.stringify(d[1])===JSON.stringify(c[1]));
   if(idx<0)idx=DEFAULT_CATS.findIndex((d,i)=>!used.has(i)&&d[0]===c[0]);
   if(idx>=0)used.add(idx);return idx;});}
-validCats=function(c){return Array.isArray(c)&&c.length>=1&&c.length<=DEFAULT_CATS.length
- &&c.every(x=>Array.isArray(x)&&typeof x[0]==="string"&&x[0].trim()&&Array.isArray(x[1])&&x[1].length&&x[1].every(o=>typeof o==="string"&&o.trim()));};
-applyCats=function(c,r){if(validCats(c)){U.cats=JSON.parse(JSON.stringify(c));
+validCats=function(c){return Array.isArray(c)&&c.length<=50
+ &&c.every(x=>Array.isArray(x)&&typeof x[0]==="string"&&x[0].trim()
+  &&(x[1]===undefined||x[1]===null||(Array.isArray(x[1])&&x[1].every(o=>typeof o==="string"&&o.trim()))));};
+function normCats(c){return c.map(x=>[x[0].trim(),
+ Array.isArray(x[1])?x[1].map(o=>o.trim()).filter(Boolean):[]]);}
+applyCats=function(c,r){if(validCats(c)){U.cats=normCats(JSON.parse(JSON.stringify(c)));
  /* 原 loadScriptCloud 已在飛、不知道 catOrig：長度不符時先依名稱推斷對照，
     新版 loadScriptCloud 隨後會用雲端存的 catOrig 精確覆寫 */
  if(catOrig.length!==U.cats.length)catOrig=inferCatOrig(U.cats,null);}
@@ -3363,25 +3595,29 @@ substEdited=function(t,i){
     if(t[q]!==cd.o[k]){ok=false;break;}
     q++;}
    if(ok){hit=cd;hitLen=q-p;break;}}
-  if(hit){const target=U.cats[hit.ci][1][sel[hit.ci]];
+  if(hit){const target=U.cats[hit.ci][1][sel[hit.ci]]||U.cats[hit.ci][1][0]||"";
    out+=(hit.o===target?t.slice(p,p+hitLen):target);p+=hitLen;}
   else{out+=t[p];p++;}}
  return out;};
 ruleBad=function(r){
  if(r.t==="neq"){if(!U.cats[r.c[0]]||!U.cats[r.c[1]])return false;
-  return U.cats[r.c[0]][1][sel[r.c[0]]]===U.cats[r.c[1]][1][sel[r.c[1]]];}
+  const a=U.cats[r.c[0]][1][sel[r.c[0]]],b=U.cats[r.c[1]][1][sel[r.c[1]]];
+  if(a===undefined||b===undefined)return false;
+  return a===b;}
  if(r.t==="allow"){if(!U.cats[r.i]||!U.cats[r.j])return false;
-  return r.iv.includes(U.cats[r.i][1][sel[r.i]])&&!r.jv.includes(U.cats[r.j][1][sel[r.j]]);}
+  const a=U.cats[r.i][1][sel[r.i]],b=U.cats[r.j][1][sel[r.j]];
+  if(a===undefined||b===undefined)return false;
+  return r.iv.includes(a)&&!r.jv.includes(b);}
  return false;};
 setAllowed=function(ci,vals,randomize){
- if(!U.cats[ci])return false;
+ if(!U.cats[ci]||!U.cats[ci][1].length)return false;
  const opts=U.cats[ci][1],idxs=vals.map(v=>opts.indexOf(v)).filter(x=>x>=0);
  if(!idxs.length||idxs.includes(sel[ci]))return false;
  sel[ci]=randomize?idxs[Math.floor(Math.random()*idxs.length)]
   :idxs.reduce((b,x)=>Math.abs(x-sel[ci])<Math.abs(b-sel[ci])?x:b,idxs[0]);
  return true;};
 fixSel=function(changed,randomize){
- sel=U.cats.map((c,i)=>Math.max(0,Math.min(c[1].length-1,(sel[i]|0))));
+ sel=U.cats.map((c,i)=>c[1].length?Math.max(0,Math.min(c[1].length-1,(sel[i]|0))):0);
  const prot=new Set(changed>=0?[changed]:[]);let adjusted=false;
  for(let iter=0;iter<60;iter++){
   let any=false;
@@ -3402,6 +3638,10 @@ fixSel=function(changed,randomize){
   if(!any)break;
  }
  return adjusted;};
+cleanEdited=function(){Object.keys(edited).forEach(i=>{
+  if(edited[i]&&edited[i].gone)return;
+  if(isTplLine(edited[i],+i))delete edited[i];});
+ return balanceEditedRoles();};
 function scriptGone(i){return !!(edited[i]&&edited[i].gone);}
 scriptLines=function(){return U.script.map((l,i)=>({l:l,i:i}))
  .filter(x=>!scriptGone(x.i))
@@ -3410,14 +3650,16 @@ scriptLines=function(){return U.script.map((l,i)=>({l:l,i:i}))
    ?{idx:i,role:l[0],g:fill(substEdited(edited[i].g,i)),z:fill(substEdited(edited[i].z,i))}
    :{idx:i,role:l[0],g:fill(l[1]),z:fill(l[2])};});};
 renderScript=function(){const lines=scriptLines(),seen={};$("#lineCount").textContent=lines.length;
- $("#scriptBox").innerHTML=lines.map(l=>{const i=l.idx;return '<div class="line '+roleClass(l.role,seen)+'"><span class="role">'+l.role+'</span><div style="flex:1">'
+ $("#scriptBox").innerHTML=lines.length?lines.map(l=>{const i=l.idx;return '<div class="line '+roleClass(l.role,seen)+'"><span class="role">'+l.role+'</span><div style="flex:1">'
   +(editing?((edited[i]&&!edited[i].gone)?'<div class="small editmark">（已修改）</div>':"")
     +'<input data-line="'+i+':g" value="'+l.g.replace(/"/g,"&quot;")+'" oninput="editLine('+i+',\'g\',this.value)"><input data-line="'+i+':z" value="'+l.z.replace(/"/g,"&quot;")+'" oninput="editLine('+i+',\'z\',this.value)">'
     +'<button type="button" class="u1del" onclick="deleteScriptLine('+i+')">✕ 刪除這一句</button>'
-    :'<div class="g">'+escHtml(glossSep(l.g))+'</div><div class="z">'+escHtml(l.z)+'</div>')+"</div></div>";}).join("");
+    :'<div class="g">'+escHtml(glossSep(l.g))+'</div><div class="z">'+escHtml(l.z)+'</div>')+"</div></div>";}).join("")
+  :u1EmptyHtml("對話劇本目前沒有句子（0 句）。按「還原預設劇本」可救回全部句子。",
+    '<button onclick="resetScript()">還原預設劇本</button>');
  $("#roleLegend").innerHTML=Object.keys(seen).map(r=>'<span class="line r'+seen[r]+'"><span class="role">'+r+'</span></span>').join("");};
 window.deleteScriptLine=function(i){
- if(scriptLines().length<=1){$("#saveMsg").textContent="劇本至少保留一句喔";return;}
+ if(scriptGone(i)||!U.script[i])return;
  if(!u1ConfirmDel("劇本這一句"))return;
  edited[i]={gone:true,g:"",z:"",role:U.script[i][0]};
  renderScript();save("已刪除這一句");};
@@ -3427,13 +3669,76 @@ editLine=function(i,k,v){if(scriptGone(i))return;
  if(cur.g===U.script[i][1]&&cur.z===U.script[i][2])delete edited[i];save();};
 unfill=function(t,i){const refs=[...new Set([...(U.script[i][1]+U.script[i][2]).matchAll(/\{(\d+)\}/g)].map(m=>+m[1]))]
   .filter(c=>catOrig.indexOf(c)>=0);
- refs.sort((a,b)=>U.cats[catOrig.indexOf(b)][1][sel[catOrig.indexOf(b)]].length
-  -U.cats[catOrig.indexOf(a)][1][sel[catOrig.indexOf(a)]].length);
- refs.forEach(c=>{const pos=catOrig.indexOf(c);
-  t=t.split(U.cats[pos][1][sel[pos]]).join("{"+c+"}");});return t;};
-renderCatEdit=function(){$("#catEdit").innerHTML=''+U.cats.map((c,i)=>'<div class="cat"><input value="'+escHtml(c[0])+'" oninput="renameCat('+i+',this.value,true)" onchange="renameCat('+i+',this.value)" style="font-weight:700;max-width:170px">：'+c[1].map((o,j)=>'<span style="white-space:nowrap"><input value="'+escHtml(o)+'" oninput="renameOpt('+i+','+j+',this.value,true)" onchange="renameOpt('+i+','+j+',this.value)" style="max-width:120px"><button onclick="delOpt('+i+','+j+')" title="刪除這個選項">✕</button></span>').join(" ")+' <span style="white-space:nowrap"><input id="newOpt'+i+'" placeholder="新增選項" style="max-width:120px"><button onclick="addOpt('+i+')">＋新增</button></span><button type="button" class="u1del" onclick="deleteCat('+i+')">✕ 刪除類別</button></div>').join("");};
+ const curOpt=c=>{const pos=catOrig.indexOf(c);
+  return pos<0?"":(U.cats[pos][1][sel[pos]]||"");};
+ refs.sort((a,b)=>curOpt(b).length-curOpt(a).length);
+ refs.forEach(c=>{const v=curOpt(c);
+  if(v)t=t.split(v).join("{"+c+"}");});return t;};
+renderCatEdit=function(){$("#catEdit").innerHTML=''
+ +(U.cats.length?"":'<p class="small">類別目前是空的（0 類）。在下方新增類別，或按「還原預設詞彙」救回。</p>')
+ +U.cats.map((c,i)=>'<div class="cat"><input value="'+escHtml(c[0])+'" oninput="renameCat('+i+',this.value,true)" onchange="renameCat('+i+',this.value)" style="font-weight:700;max-width:170px">：'
+  +(c[1].length?c[1].map((o,j)=>'<span style="white-space:nowrap"><input value="'+escHtml(o)+'" oninput="renameOpt('+i+','+j+',this.value,true)" onchange="renameOpt('+i+','+j+',this.value)" style="max-width:120px"><button onclick="delOpt('+i+','+j+')" title="刪除這個選項">✕</button></span>').join(" ")
+   :'<span class="small">尚無選項</span>')
+  +' <span style="white-space:nowrap"><input id="newOpt'+i+'" placeholder="新增選項" style="max-width:120px"><button onclick="addOpt('+i+')">＋新增</button></span><button type="button" class="u1del" onclick="deleteCat('+i+')">✕ 刪除類別</button></div>').join("")
+ +'<div class="cat"><span style="white-space:nowrap"><input id="newCatName" placeholder="新增類別名稱" style="max-width:170px"><button onclick="addCat()">＋新增類別</button></span> '
+ +'<button onclick="resetCats()">還原預設詞彙</button></div>';};
+window.addCat=function(){const inp=$("#newCatName");
+ const v=inp?inp.value.trim():"";
+ if(!v)return catFail("請先輸入要新增的類別名稱");
+ if(U.cats.some(c=>c[0]===v))return catFail("已有相同名稱的類別");
+ U.cats.push([v,[]]);sel.push(0);catOrig.push(-1);
+ afterCatChange("已新增類別，請再新增選項");};
+delOpt=function(i,j){const c=U.cats[i];
+ if(!c||j<0||j>=c[1].length)return;
+ const old=c[1][j],cur=c[1][sel[i]];
+ c[1].splice(j,1);
+ U.rules=(U.rules||[]).filter(r=>{["iv","jv"].forEach(k=>{if(Array.isArray(r[k])&&((k==="iv"&&r.i===i)||(k==="jv"&&r.j===i)))r[k]=r[k].filter(x=>x!==old);});
+  return !(r.t==="allow"&&((r.i===i&&!r.iv.length)||(r.j===i&&!r.jv.length)));});
+ sel[i]=c[1].length?Math.max(0,c[1].indexOf(cur)):0;
+ afterCatChange("已刪除選項");};
+let _u1CatTyping=false;
+afterCatChange=function(note){cleanEdited();fixSel(-1,false);
+ const keep=_catLive;_catLive=true;renderCats();_catLive=keep;
+ renderScript();
+ /* 新增/刪除類別或選項後編輯框要立即更新（刪到空要看得到新增欄位）；
+    邊打邊存的改名不重繪，避免焦點遺失 */
+ if(catEditing&&!_u1CatTyping)renderCatEdit();
+ save(note||"詞彙已更新");};
+renderCats=function(){fixSel(-1,false);
+ if(!U.cats.length){
+  $("#cats").innerHTML=u1EmptyHtml("任務卡詞彙類別目前是空的（0 類）。開啟上方「編輯詞彙」可新增類別，或還原預設救回。",
+   '<button onclick="resetCats()">還原預設詞彙</button>');
+ }else{
+  $("#cats").innerHTML=U.cats.map((c,i)=>'<div class="cat"><b>'+escHtml(c[0])+'：</b>'
+   +(c[1].length?c[1].map((o,j)=>'<button class="'+(sel[i]===j?"sel":"")+'" onclick="pick('+i+','+j+')">'+escHtml(o)+'</button>').join("")
+    :'<span class="small">尚無選項，開啟「編輯詞彙」新增</span>')+"</div>").join("");
+ }
+ const m=$("#catMark");if(m)m.textContent=(catEditing&&catsEdited())?"（詞彙已修改）":"";
+ if(catEditing&&!_catLive)renderCatEdit();};
+randomCats=function(){cleanEdited();
+ sel=U.cats.map(c=>c[1].length?Math.floor(Math.random()*c[1].length):0);
+ fixSel(-1,true);renderCats();renderScript();save();};
+pick=function(i,j){if(!U.cats[i]||j<0||j>=U.cats[i][1].length)return;
+ cleanEdited();sel[i]=j;const adj=fixSel(i,false);
+ renderCats();renderScript();save(adj?"已自動調整成合邏輯的組合":"");};
+renameCat=function(i,v,live){if(!U.cats[i])return;const t=v.trim();
+ if(!t){if(!live)catFail("類別名稱不能空白");return;}
+ if(U.cats[i][0]===t)return;U.cats[i][0]=t;
+ _u1CatTyping=!!live;afterCatChange();_u1CatTyping=false;};
+renameOpt=function(i,j,v,live){if(!U.cats[i]||j<0||j>=U.cats[i][1].length)return;
+ v=v.trim();const old=U.cats[i][1][j];
+ if(!v){if(!live)catFail("選項不能空白");return;}
+ if(v===old)return;
+ if(U.cats[i][1].includes(v)){if(!live)catFail("這個類別已有相同選項");return;}
+ U.cats[i][1][j]=v;
+ (U.rules||[]).forEach(r=>{["iv","jv"].forEach(k=>{if(Array.isArray(r[k]))r[k]=r[k].map(x=>x===old&&((k==="iv"&&r.i===i)||(k==="jv"&&r.j===i))?v:x);});});
+ _u1CatTyping=!!live;afterCatChange();_u1CatTyping=false;};
+addOpt=function(i){if(!U.cats[i]||!$("#newOpt"+i))return;
+ const v=$("#newOpt"+i).value.trim();if(!v)return catFail("請先輸入要新增的選項");
+ if(U.cats[i][1].includes(v))return catFail("這個類別已有相同選項");
+ U.cats[i][1].push(v);afterCatChange("已新增選項");};
 window.deleteCat=function(i){
- if(U.cats.length<=1)return catFail("類別至少保留一類喔");
+ if(!U.cats[i])return;
  if(!u1ConfirmDel("類別「"+U.cats[i][0]+"」（含全部選項）","刪除後劇本裡用到這個類別的地方會空著，不再出現這個選項；想救回可用「還原預設詞彙」。"))return;
  U.cats.splice(i,1);sel.splice(i,1);catOrig.splice(i,1);
  U.rules=(U.rules||[]).filter(r=>{
@@ -3448,21 +3753,21 @@ resetCats=function(){if(!confirmRestore("任務卡詞彙"))return false;
  sel=U.cats.map((c,i)=>Math.max(0,c[1].indexOf(curByOrig[i])));
  afterCatChange("已還原預設詞彙");};
 save=function(note){scriptDirty=true;localTs=Date.now();
- try{localStorage.setItem(LS,JSON.stringify({sel,edited,cats:U.cats,rules:U.rules,catOrig:catOrig,ts:localTs}));}catch(_){}
+ try{localStorage.setItem(LS,JSON.stringify({sel,edited,cats:U.cats,catsEmpty:!U.cats.length,rules:U.rules,catOrig:catOrig,ts:localTs}));}catch(_){}
  $("#saveMsg").textContent=(note?note+"・":"")+"保存到雲端中…";
  clearTimeout(saveTimer);
- saveTimer=setTimeout(async()=>{const payload={sel:[...sel],edited:JSON.parse(JSON.stringify(edited)),cats:JSON.parse(JSON.stringify(U.cats)),rules:JSON.parse(JSON.stringify(U.rules||[])),catOrig:[...catOrig],ts:localTs};
+ saveTimer=setTimeout(async()=>{const payload={sel:[...sel],edited:JSON.parse(JSON.stringify(edited)),cats:JSON.parse(JSON.stringify(U.cats)),catsEmpty:!U.cats.length,rules:JSON.parse(JSON.stringify(U.rules||[])),catOrig:[...catOrig],ts:localTs};
   try{await fbPut(SCRIPT_CLOUD,payload);
    $("#saveMsg").textContent=(note?note+"・":"")+"✓ 已保存";
   }catch(e){$("#saveMsg").textContent=(note?note+"・":"")+"已保存（本機，雲端失敗，連上網路後再改一次就會同步）";}},600);};
 loadScriptCloud=async function(force){const _ts0=localTs;try{const d=await roomCloudData(FB+SCRIPT_CLOUD);
   if(scriptDirty&&!force)return;
   if(force&&localTs!==_ts0)return; /* 載入期間老師已編輯：不覆蓋，save() 會推上去 */
-  if(d&&Array.isArray(d.sel)&&d.edited&&typeof d.edited==="object"){
-   if((d.ts||0)>=localTs){applyCats(d.cats,d.rules);
-    if(validCats(d.cats))catOrig=inferCatOrig(U.cats,d.catOrig);
-    sel=d.sel;edited=d.edited;localTs=d.ts||0;const migrated=cleanEdited();fixSel(-1,false);
-    try{localStorage.setItem(LS,JSON.stringify({sel,edited,cats:U.cats,rules:U.rules,catOrig:catOrig,ts:localTs}));}catch(_){}
+  if(d&&(Array.isArray(d.sel)||d.catsEmpty)&&d.edited&&typeof d.edited==="object"){
+   if((d.ts||0)>=localTs){applyCats(d.catsEmpty?[]:d.cats,d.rules);
+    if(d.catsEmpty||validCats(d.cats))catOrig=inferCatOrig(U.cats,d.catOrig);
+    sel=Array.isArray(d.sel)?d.sel:[];edited=d.edited;localTs=d.ts||0;const migrated=cleanEdited();fixSel(-1,false);
+    try{localStorage.setItem(LS,JSON.stringify({sel,edited,cats:U.cats,catsEmpty:!U.cats.length,rules:U.rules,catOrig:catOrig,ts:localTs}));}catch(_){}
     renderCats();renderScript();
     if(migrated)save("已自動平均對話角色");else $("#saveMsg").textContent="已載入雲端劇本 ✓";}
    else save();
@@ -3480,15 +3785,30 @@ try{const _s=JSON.parse(localStorage.getItem(LS)||"null");
   if(_s.edited&&typeof _s.edited==="object")edited=_s.edited;
   if(_s.custom)_s.custom.forEach((l,i)=>{if(!edited[i])edited[i]=l;});
   localTs=Math.max(localTs,_s.ts||0);cleanEdited();}}catch(_){}
+/* 啟動時重讀本機空課文/空詞彙（舊 norm 會丟掉空清單），並用新版邏輯重讀雲端 */
+try{const _ls=JSON.parse(localStorage.getItem(LLS)||"null");
+ if(_ls&&(_ls.empty||(Array.isArray(_ls.lesson)&&!_ls.lesson.length))&&(_ls.ts||0)>=lessonTs){
+  lessonList=[];lessonTs=_ls.ts||0;}}catch(_){}
+try{const _vs=readVocabLocal(VLS);
+ if(_vs&&!_vs.deleted&&Array.isArray(_vs.vocab)&&!_vs.vocab.length&&(_vs.ts||0)>=vocabTs){
+  vocabList=[];vocabDeleted=false;vocabTs=_vs.ts||0;
+  if(!vocabEditing)editVocab=[];}}catch(_){}
+loadLessonCloud();loadVocabCloud();loadOrderCloud();
 /* 原 loadScriptCloud 不認識 catOrig/gone：擋下在飛的舊版，改跑新版讀雲端 */
 scriptDirty=true;loadScriptCloud(true).then(()=>{if(!scriptDirty||localTs===0)scriptDirty=false;});
 applyPatEdited();fixSel(-1,false);
+renderLesson();renderVocab();
 renderPattern(curPat);renderSlot(curSlot,true);
 rebuildQuestions();orderFixQi();renderQ();
 renderCats();renderScript();refreshActPopSecs();
 window.__u1del={patGone:patGone,patAlive:patAlive,slotGone:slotGone,slotAlive:slotAlive,
  orderGone:orderGone,orderAlive:orderAlive,scriptGone:scriptGone,exGone:exGone,
- getCatOrig:function(){return [...catOrig];}};
+ getCatOrig:function(){return [...catOrig];},
+ counts:function(){return {lesson:lessonList.length,vocab:vocabList.length,
+  pat:patAlive().length,patExamples:patList.map(p=>p.examples.length),
+  slots:U.slots.map((_,i)=>slotAlive(i).length),order:orderAlive().length,
+  script:scriptLines().length,cats:U.cats.length,
+  catOptions:U.cats.map(c=>c[1].length),sel:[...sel]};}};
 })();
 </script><style>
 nav a.tab-on{background:var(--accent,#7c5cbf)!important;color:#fff!important;border-color:var(--accent,#7c5cbf)!important;font-weight:800}
