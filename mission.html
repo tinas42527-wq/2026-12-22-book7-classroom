@@ -1003,6 +1003,19 @@ body.mission nav.pill a,body.mission nav.pill button.proj-btn{display:inline-fle
  body.mission nav.pill{gap:6px!important;padding:8px 10px!important}
  body.mission nav.pill a,body.mission nav.pill button.proj-btn{height:36px!important;min-height:36px!important;padding:0 13px!important;font-size:13.5px!important}
 }
+/* 聾人文化一次一站：上方五站目錄一列橫滑不換行，當前站明顯填色＋✓ */
+#culture .culture-stations{position:relative;display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;max-width:880px;margin:14px auto 0;padding:4px 2px 8px;box-sizing:border-box}
+#culture .culture-stations::-webkit-scrollbar{display:none}
+#culture .culture-station-btn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:38px;margin:0;padding:0 15px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--sc,#7c5cbf) 55%,#fff)!important;background:linear-gradient(135deg,#ffffff,var(--sc-soft,#efe9fb))!important;color:var(--navy,#333876)!important;font-size:14px;font-weight:800;line-height:1.25;white-space:nowrap;cursor:pointer;box-shadow:0 3px 10px rgba(93,100,117,.08)}
+#culture .culture-station-btn:hover{border-color:var(--sc,#7c5cbf)!important;background:linear-gradient(135deg,#ffffff,color-mix(in srgb,var(--sc-soft,#efe9fb) 65%,#fff))!important;color:var(--navy,#333876)!important}
+#culture .culture-station-btn.active{background:color-mix(in srgb,var(--sc,#7c5cbf) 80%,#333876)!important;border-color:color-mix(in srgb,var(--sc,#7c5cbf) 80%,#333876)!important;color:#fff!important;box-shadow:0 5px 14px rgba(93,100,117,.22)}
+#culture .culture-station-btn.active:hover{background:color-mix(in srgb,var(--sc,#7c5cbf) 80%,#333876)!important;color:#fff!important}
+#culture .culture-grid{grid-template-columns:minmax(0,1fr);max-width:880px;margin:8px auto 0}
+#culture .culture-pager{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:880px;margin:14px auto 0}
+#culture .culture-pager button{flex:1;max-width:220px;min-height:42px;margin:0;padding:0 18px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--sc,#7c5cbf) 60%,#fff)!important;background:linear-gradient(135deg,#ffffff,var(--sc-soft,#efe9fb))!important;color:var(--navy,#333876)!important;font-size:15px;font-weight:800;white-space:nowrap;cursor:pointer}
+#culture .culture-pager button:disabled{opacity:.35;cursor:default}
+#culture .culture-count{flex:0 0 auto;color:var(--navy,#333876);font-size:14px;font-weight:800;white-space:nowrap}
+@media(max-width:640px){#culture .culture-station-btn{min-height:36px;padding:0 13px;font-size:13.5px}#culture .culture-pager button{min-height:42px;padding:0 10px;font-size:14.5px}}
 main.mwrap{max-width:1080px;padding:0 16px 64px}
 @media (max-width:640px){main.mwrap{padding:0 16px 64px}}
 </style></head><body class="mission"><div class="unit-topbar"><a href="https://tinas42527-wq.github.io/2026-12-22-festival-sign-language/portal.html" style="display:inline-flex;align-items:center;align-self:flex-start;margin:10px 14px 2px;padding:5px 11px;border:1px solid color-mix(in srgb,var(--accent,#7c5cbf) 55%,#fff);border-radius:999px;background:linear-gradient(135deg,#ffffff,color-mix(in srgb,var(--accent) 14%,#fff));color:#333876;font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;font-size:13.5px;font-weight:700;line-height:1.35;text-decoration:none;box-shadow:inset 3px 0 0 var(--accent,#7c5cbf),0 3px 10px rgba(85,101,124,.10);position:relative;z-index:50">←回總入口</a><button type="button" class="unit-bgbtn" id="unitBgBtn" aria-label="背景漸層顏色與方向" title="背景顏色／方向" aria-haspopup="menu" aria-expanded="false"><span id="unitBgLabel">🎨背景</span><span class="caret">▼</span></button></div><div class="unit-bgmenu" id="unitBgMenu" role="menu" aria-label="背景漸層顏色與方向"><div class="mgh">背景顏色</div><button type="button" class="mopt" role="menuitemradio" aria-checked="false" data-kind="palette" data-mode="unit"><span class="chk">✓</span><span class="sw" style="background:linear-gradient(90deg,#ffffff,color-mix(in srgb,var(--accent,#7c5cbf) 22%,#fff),color-mix(in srgb,var(--accent,#7c5cbf) 38%,#fff))"></span>🎨 本單元色系</button><button type="button" class="mopt" role="menuitemradio" aria-checked="false" data-kind="palette" data-mode="rainbow"><span class="chk">✓</span><span class="sw" style="background:linear-gradient(90deg,#dff7e8,#e3f0fc,#fde8f1,#fdf3d7,#e9e2fb)"></span>🌈 浪漫彩虹</button><button type="button" class="mopt" role="menuitemradio" aria-checked="false" data-kind="palette" data-mode="mint"><span class="chk">✓</span><span class="sw" style="background:linear-gradient(90deg,#dcf7e8,#fdf6da,#d3ecfb)"></span>🌿 薄荷清晨</button><button type="button" class="mopt" role="menuitemradio" aria-checked="false" data-kind="palette" data-mode="dream"><span class="chk">✓</span><span class="sw" style="background:linear-gradient(90deg,#e2ecfd,#e9e2fb,#fde8f1)"></span>💜 藍紫夢境</button><button type="button" class="mopt" role="menuitemradio" aria-checked="false" data-kind="palette" data-mode="sunset"><span class="chk">✓</span><span class="sw" style="background:linear-gradient(90deg,#fdf3d7,#fdeeda,#f3eafd)"></span>🌇 奶油暖陽</button><button type="button" class="mopt" role="menuitemradio" aria-checked="false" data-kind="palette" data-mode="ocean"><span class="chk">✓</span><span class="sw" style="background:linear-gradient(90deg,#dcf7ec,#d9f0fb,#e2ecfd)"></span>🌊 綠藍清新</button><div class="msep"></div><div class="mgh">漸層方向</div><button type="button" class="mopt" role="menuitemradio" aria-checked="false" data-kind="dir" data-mode="auto"><span class="chk">✓</span>🔄 自動流動</button><button type="button" class="mopt" role="menuitemradio" aria-checked="false" data-kind="dir" data-mode="diag"><span class="chk">✓</span>↘ 左上 → 右下</button><button type="button" class="mopt" role="menuitemradio" aria-checked="false" data-kind="dir" data-mode="diag2"><span class="chk">✓</span>↙ 右上 → 左下</button><button type="button" class="mopt" role="menuitemradio" aria-checked="false" data-kind="dir" data-mode="horiz"><span class="chk">✓</span>→ 左 → 右</button><button type="button" class="mopt" role="menuitemradio" aria-checked="false" data-kind="dir" data-mode="vert"><span class="chk">✓</span>↓ 上 → 下</button><p class="mnote">顏色與方向選好會自動保存，下次打開這個單元還是這個背景（保存在這台裝置，每個單元各自保存）。</p></div>
@@ -1038,8 +1051,10 @@ main.mwrap{max-width:1080px;padding:0 16px 64px}
 <div class="script-box" id="scriptBox"></div>
 </section>
 <section class="block" id="culture">
-<div class="sec-head"><h2>聾人文化總覽</h2></div>
+<div class="sec-head"><h2>聾人文化</h2></div>
+<div class="culture-stations" id="cultureStations" role="group" aria-label="聾人文化五站目錄"></div>
 <div class="culture-grid" id="cultureGrid"></div>
+<div class="culture-pager" id="culturePager"></div>
 </section>
 <p class="mnotice" role="status" id="notice"></p>
 <footer class="mfooter">
@@ -1600,24 +1615,49 @@ function renderScript(){
    +"</div>").join("")
   +(editingScript?'<button type="button" class="mbtn ghost small" style="margin-top:12px" onclick="addLine()">＋ 新增一句</button>':"");
 }
-/* ---------- 聾人文化總覽 ---------- */
+/* ---------- 聾人文化：一次一站（預設第 1 站） ---------- */
+let cultureIdx=0;
+function goCultureStation(i){
+ cultureIdx=Math.max(0,Math.min(STATIONS.length-1,i|0));
+ renderCulture();
+}
+function stepCulture(d){goCultureStation(cultureIdx+d);}
 function renderCulture(){
- $("#cultureGrid").innerHTML=STATIONS.map(s=>{
-  const cc=(deck[s.key]||[]).filter(c=>c.type==="聾人文化");
-  return '<article class="culture-card" style="'+stStyle(s)+'">'
-   +'<span class="from">'+s.emoji+" "+esc(s.unit)+"・"+esc(s.name)+"</span>"
-   +"<h3>"+esc(s.cultureTopic)+"</h3><p>"+esc(s.cultureText)+"</p>"
-   +'<div class="qs"><b>問題與討論</b><ol>'
-   +s.cultureQs.map((q,i)=>{const c=cc.find(x=>x.discuss===q)||cc[i];
-     return "<li>"+esc(q)
-     +(c?'<div class="culture-task"><b>🌈 '+esc(c.title)+"</b>"
-        +(c.body?"<p>"+esc(c.body)+"</p>":"")
-        +(c.gloss?'<p class="culture-gloss">'+esc(glossSep(c.gloss))+"</p>":"")
-        +(c.trans?"<p>"+esc(c.trans)+"</p>":"")
-        +(c.hint?"<p>💡 "+esc(c.hint)+"</p>":"")
-        +"</div>":"")
-     +"</li>";}).join("")
-   +"</ol></div></article>";}).join("");
+ cultureIdx=Math.max(0,Math.min(STATIONS.length-1,cultureIdx|0));
+ const s=STATIONS[cultureIdx];
+ const nav=$("#cultureStations");
+ if(nav){
+  nav.innerHTML=STATIONS.map((st,i)=>{
+   const on=i===cultureIdx;
+   return '<button type="button" class="culture-station-btn'+(on?" active":"")+'" style="'+stStyle(st)+'"'
+    +' aria-pressed="'+on+'"'+(on?' aria-current="true"':"")
+    +' aria-label="聾人文化第'+(i+1)+"站 "+esc(st.name)+'" onclick="goCultureStation('+i+')">'
+    +(on?"✓ ":"")+"第"+(i+1)+"站 "+st.emoji+" "+esc(st.name)+"</button>";}).join("");
+  const btn=nav.querySelector(".culture-station-btn.active");
+  if(btn&&nav.clientWidth)nav.scrollLeft=Math.max(0,btn.offsetLeft-(nav.clientWidth-btn.offsetWidth)/2);
+ }
+ const cc=(deck[s.key]||[]).filter(c=>c.type==="聾人文化");
+ $("#cultureGrid").innerHTML='<article class="culture-card" style="'+stStyle(s)+'">'
+  +'<span class="from">'+s.emoji+" "+esc(s.unit)+"・"+esc(s.name)+"</span>"
+  +"<h3>"+esc(s.cultureTopic)+"</h3><p>"+esc(s.cultureText)+"</p>"
+  +'<div class="qs"><b>問題與討論</b><ol>'
+  +s.cultureQs.map((q,i)=>{const c=cc.find(x=>x.discuss===q)||cc[i];
+    return "<li>"+esc(q)
+    +(c?'<div class="culture-task"><b>🌈 '+esc(c.title)+"</b>"
+       +(c.body?"<p>"+esc(c.body)+"</p>":"")
+       +(c.gloss?'<p class="culture-gloss">'+esc(glossSep(c.gloss))+"</p>":"")
+       +(c.trans?"<p>"+esc(c.trans)+"</p>":"")
+       +(c.hint?"<p>💡 "+esc(c.hint)+"</p>":"")
+       +"</div>":"")
+    +"</li>";}).join("")
+  +"</ol></div></article>";
+ const pager=$("#culturePager");
+ if(pager){
+  pager.setAttribute("style",stStyle(s));
+  pager.innerHTML='<button type="button" onclick="stepCulture(-1)"'+(cultureIdx<=0?" disabled":"")+'>‹ 上一站</button>'
+   +'<span class="culture-count">第 '+(cultureIdx+1)+" / "+STATIONS.length+" 站</span>"
+   +'<button type="button" onclick="stepCulture(1)"'+(cultureIdx>=STATIONS.length-1?" disabled":"")+'>下一站 ›</button>';
+ }
 }
 function renderAll(){const _st=station();document.body.style.setProperty('--accent',_st.color);document.body.style.setProperty('--c1',_st.soft);renderJourney();renderDeck();renderCulture();}
 renderAll();renderCats();renderScript();setCatStatus(missionCatsEdited()?"✓ 已保存":"");loadMissionCloud();loadDeckCloud();
