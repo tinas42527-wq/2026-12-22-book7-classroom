@@ -1016,6 +1016,22 @@ body.mission nav.pill a,body.mission nav.pill button.proj-btn{display:inline-fle
 #culture .culture-pager button:disabled{opacity:.35;cursor:default}
 #culture .culture-count{flex:0 0 auto;color:var(--navy,#333876);font-size:14px;font-weight:800;white-space:nowrap}
 @media(max-width:640px){#culture .culture-station-btn{min-height:36px;padding:0 13px;font-size:13.5px}#culture .culture-pager button{min-height:42px;padding:0 10px;font-size:14.5px}}
+/* 編輯任務卡一次一站：五站目錄一列橫滑、題目/答案分區、保存/取消底部固定列（在編輯器流程內 sticky，不遮最後內容） */
+#deckEditor .deck-edit-stations{position:relative;display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;max-width:100%;margin:10px 0 2px;padding:4px 2px 8px;box-sizing:border-box}
+#deckEditor .deck-edit-stations::-webkit-scrollbar{display:none}
+#deckEditor .deck-edit-station-btn{flex:0 0 auto;display:inline-flex!important;align-items:center;justify-content:center;gap:5px;min-height:38px!important;margin:0;padding:0 15px!important;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--sc,#7c5cbf) 55%,#fff)!important;background:linear-gradient(135deg,#ffffff,var(--sc-soft,#efe9fb))!important;color:var(--navy,#333876)!important;font-size:14px!important;font-weight:800;line-height:1.25;white-space:nowrap;cursor:pointer;box-shadow:0 3px 10px rgba(93,100,117,.08)}
+#deckEditor .deck-edit-station-btn.active{background:color-mix(in srgb,var(--sc,#7c5cbf) 80%,#333876)!important;border-color:color-mix(in srgb,var(--sc,#7c5cbf) 80%,#333876)!important;color:#fff!important;box-shadow:0 5px 14px rgba(93,100,117,.22)}
+#deckEditor .deck-page-text{margin-top:12px;border:1px solid var(--ub,#e6dbfa);border-radius:14px;padding:6px 12px 10px;background:rgba(255,255,255,.65);box-sizing:border-box;max-width:100%}
+#deckEditor .deck-page-text summary{display:flex;align-items:center;min-height:36px;font-size:14px;font-weight:800;color:var(--navy,#333876);cursor:pointer}
+#deckEditor .deck-edit-section{margin-top:16px;padding:12px;border-radius:16px;box-sizing:border-box;max-width:100%}
+#deckEditor .deck-edit-section.q{border:1.5px solid color-mix(in srgb,var(--sc,#7c5cbf) 42%,#fff);background:linear-gradient(150deg,#ffffff,color-mix(in srgb,var(--sc-soft,#efe9fb) 62%,#fff))}
+#deckEditor .deck-edit-section.a{border:1.5px dashed color-mix(in srgb,var(--sc,#7c5cbf) 48%,#fff);background:linear-gradient(150deg,#ffffff,color-mix(in srgb,var(--sc,#7c5cbf) 7%,#fff))}
+#deckEditor .deck-edit-section-title{margin:0 0 10px;font-size:16px;color:var(--navy,#333876)}
+#deckEditor .deck-edit-bar{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;gap:10px;margin-top:16px;padding:10px;border:1px solid color-mix(in srgb,var(--sc,#7c5cbf) 38%,#fff);border-radius:16px;background:linear-gradient(135deg,#ffffff,color-mix(in srgb,var(--sc-soft,#efe9fb) 72%,#fff));box-shadow:0 8px 24px rgba(76,82,97,.22);box-sizing:border-box}
+#deckEditor .deck-edit-bar button{display:inline-flex!important;align-items:center;justify-content:center;min-height:46px!important;margin:0;padding:8px 14px!important;border-radius:999px!important;font-size:15px!important;font-weight:900!important;line-height:1.25;white-space:nowrap;cursor:pointer}
+#deckEditor .deck-edit-bar .deck-edit-cancel{flex:1;border:1.5px solid color-mix(in srgb,var(--sc,#7c5cbf) 42%,#fff)!important;background:#ffffff!important;color:var(--slate,#55657c)!important}
+#deckEditor .deck-edit-bar .deck-edit-save{flex:1.4;border:1px solid color-mix(in srgb,var(--sc,#7c5cbf) 78%,#333876)!important;background:linear-gradient(135deg,color-mix(in srgb,var(--sc,#7c5cbf) 72%,#333876),color-mix(in srgb,var(--sc,#7c5cbf) 88%,#333876))!important;color:#fff!important;box-shadow:0 6px 16px rgba(76,82,97,.24)}
+@media(max-width:640px){#deckEditor .deck-edit-station-btn{min-height:36px!important;padding:0 13px!important;font-size:13.5px!important}#deckEditor .deck-edit-section{padding:10px}#deckEditor .deck-edit-bar{padding:8px;gap:8px}}
 /* 所有文字可編輯：空狀態、文化編輯器、類別編輯器防溢出 */
 .mtxt-empty{color:#6b7387;font-size:14px;line-height:1.7;margin:8px 0}
 .culture-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:880px;margin:12px auto 0}
@@ -1538,7 +1554,7 @@ const LS_STAMPS="book7-mission-stamps"+ROOM_SUFFIX;
   const m=k.match(/^(\d+)-(\d+)$/);
   if(m&&STATIONS[+m[1]]&&STATIONS[+m[1]].cards[+m[2]])done.push(STATIONS[+m[1]].cards[+m[2]].id);});})();
 let stationKey="s1",currentCardId=null,drawnIds={},hideTrans=false,hideGloss=false,flipKey=0,showAnswer=false;
-let editingDeck=false,deckDraft=null;
+let editingDeck=false,deckDraft=null,deckEditIdx=0,deckPageTextOpen=false;
 const station=()=>STATIONS.find(s=>s.key===stationKey)||STATIONS[0];
 /* 情境任務＝題目（抽題/chips/計數/集章/完成只算情境任務，舊 done 裡的手語表達 id 不計）；
    手語表達＝參考答案，預設隱藏且不渲染進 DOM，答不出來才顯示。聾人文化卡仍只供聾人文化頁。 */
@@ -1667,10 +1683,7 @@ function renderDeck(){
   +'<button type="button" class="mbtn ghost small edit-switch" role="switch" aria-checked="'+(editingDeck?"true":"false")
    +'" aria-label="編輯任務卡開關，目前'+(editingDeck?"編輯中":"未編輯")
    +'" onclick="'+(editingDeck?"cancelEditDeck()":"startEditDeck()")+'">'+editSwitchHtml("編輯任務卡",editingDeck)+'</button>'
-  +(editingDeck
-    ?'<button type="button" class="mbtn small deck-save" onclick="saveDeckDraft()">💾 保存卡組</button>'
-     +'<button type="button" class="mbtn danger small" onclick="restoreDefaultDeck()">還原預設卡組</button>'
-    :'');
+  ;
  if(typeof renderDeckEditor==="function")renderDeckEditor();else renderEditor();
 }
 function pickCard(id){currentCardId=id;showAnswer=false;flipKey++;renderDeck();}
@@ -1697,7 +1710,8 @@ function resetStamps(){done=[];saveJson(LS_STAMPS,done);drawnIds={};currentCardI
  notice("集章進度已重置，新的一課開始！");renderAll();}
 /* 教師編輯卡組（雲端保存＋教室分流） */
 function startEditDeck(){deckDraft=JSON.parse(JSON.stringify(deck));
- metaDraft=JSON.parse(JSON.stringify(missionMeta));editingDeck=true;renderDeck();
+ metaDraft=JSON.parse(JSON.stringify(missionMeta));editingDeck=true;
+ deckEditIdx=Math.max(0,STATIONS.findIndex(s=>s.key===stationKey));renderDeck();
  const ed=document.querySelector("#deckEditor,#editorBox");
  if(ed)ed.scrollIntoView({behavior:"smooth",block:"start"});}
 function cancelEditDeck(){editingDeck=false;deckDraft=null;metaDraft=null;renderDeck();}
@@ -1725,7 +1739,19 @@ function restoreDefaultMetaText(){if(!confirmRestore("站名、本站詞彙與�
 function draftCard(key,idx,field,val){if(deckDraft&&deckDraft[key]&&deckDraft[key][idx]){
  if(val==="")delete deckDraft[key][idx][field];else deckDraft[key][idx][field]=val;
  if(field==="type")renderDeckEditor();}}
-function draftMeta(key,field,val){if(metaDraft&&metaDraft.stations[key])metaDraft.stations[key][field]=val;}
+function draftMeta(key,field,val){if(metaDraft&&metaDraft.stations[key]){metaDraft.stations[key][field]=val;
+ if(field==="name"||field==="emoji"||field==="unit")refreshDeckEditDir();}}
+function deckEditDirLabel(i,ms){return (i===deckEditIdx?"✓ ":"")+"第"+(i+1)+"站 "+esc(ms.emoji?ms.emoji+" ":"")+esc(dispName(ms));}
+function refreshDeckEditDir(){if(!metaDraft)return;
+ document.querySelectorAll("#deckEditStations .deck-edit-station-btn").forEach((btn,i)=>{
+  if(STATIONS[i])btn.innerHTML=deckEditDirLabel(i,metaDraft.stations[STATIONS[i].key]);});
+ const t=$("#deckEditStationTitle"),s=STATIONS[deckEditIdx];
+ if(t&&s){const ms=metaDraft.stations[s.key],cards=(deckDraft&&deckDraft[s.key])||[];
+  t.textContent=(ms.emoji?ms.emoji+" ":"")+ms.unit+"・"+dispName(ms)
+   +"（情境題 "+cards.filter(c=>c.type==="情境任務").length
+   +" 題・參考答案 "+cards.filter(c=>c.type==="手語表達").length+" 句）";}}
+function goDeckEditStation(i){ /* 切站只換顯示的站，deckDraft/metaDraft 草稿原封保留，未保存修改不丟 */
+ deckEditIdx=Math.max(0,Math.min(STATIONS.length-1,i|0));renderDeckEditor();}
 function draftPage(field,val){if(metaDraft)metaDraft.page[field]=val;}
 function addDraftCard(key,type){if(!deckDraft[key])deckDraft[key]=[];
  const isAns=type==="手語表達";
@@ -1737,48 +1763,71 @@ function removeDraftCard(key,idx){deckDraft[key].splice(idx,1);renderDeckEditor(
 function renderDeckEditor(){
  const box=$("#deckEditor");
  if(!editingDeck||!deckDraft||!metaDraft){box.innerHTML="";return;}
+ deckEditIdx=Math.max(0,Math.min(STATIONS.length-1,deckEditIdx|0));
+ const s=STATIONS[deckEditIdx],ms=metaDraft.stations[s.key];
+ const cards=deckDraft[s.key]||[];
+ const indexed=cards.map((c,idx)=>({c:c,idx:idx})).filter(x=>x.c.type!=="聾人文化");
+ const qs=indexed.filter(x=>x.c.type==="情境任務");
+ const ans=indexed.filter(x=>x.c.type==="手語表達");
  const pageFields=[["kicker","頁首小標"],["title","頁面大標題（換行分兩行）"],["sub","頁首說明"],
   ["journey","旅程地圖標題"],["cards","任務卡區標題"],["script","大挑戰區標題"],
   ["culture","聾人文化區標題"],["footer","頁尾文字"]];
- box.innerHTML='<div class="meditor"><h3>✏️ 編輯任務卡組、站名與頁面文字</h3>'
-   +'<p class="small" style="margin:6px 0 14px;line-height:1.7">情境任務是題目（抽題、計數、集章只算情境任務）；手語表達是參考答案，預設隱藏，答不出來才顯示。站名、本站詞彙與頁面文字也在這裡改；聾人文化主題、說明、討論題與文化任務在下方「聾人文化」區按「編輯聾人文化」修改。所有文字都可以清空、刪到 0 張，改完按上方「保存卡組」保存到雲端。</p>'
-   +'<div class="row" style="margin-bottom:14px">'
-   +'<button type="button" class="mbtn danger small" onclick="restoreDefaultDeck()">還原預設卡組</button>'
-   +'<button type="button" class="mbtn danger small" onclick="restoreDefaultMetaText()">還原預設站名與頁面文字</button></div>'
-   +'<div class="edit-card"><h3 style="font-size:16px;margin:0 0 8px">頁面文字</h3>'
-   +pageFields.map(f=>'<div class="row" style="margin-top:8px"><div class="mfield"><label>'+f[1]+'</label>'
-     +((f[0]==="title"||f[0]==="sub")
-       ?'<textarea aria-label="'+f[1]+'" oninput="draftPage(\''+f[0]+'\',this.value)">'+esc(metaDraft.page[f[0]])+"</textarea>"
-       :'<input aria-label="'+f[1]+'" value="'+esc(metaDraft.page[f[0]])+'" oninput="draftPage(\''+f[0]+'\',this.value)">')
-     +"</div></div>").join("")
-   +"</div>"
-  +STATIONS.map(s=>{const ms=metaDraft.stations[s.key];
-   const cards=deckDraft[s.key]||[];
-   const qn=cards.filter(c=>c.type==="情境任務").length;
-   const an=cards.filter(c=>c.type==="手語表達").length;
-   return '<div style="margin-bottom:18px"><h3 style="font-size:16px">'+esc(ms.emoji)+" "+esc(ms.unit)+"・"+esc(dispName(ms))
-     +'（情境題 '+qn+" 題・參考答案 "+an+" 句）</h3>"
-   +'<div class="edit-card"><div class="row">'
-   +'<div class="mfield" style="flex:0 1 130px"><label>單元名稱</label><input aria-label="單元名稱" value="'+esc(ms.unit)+'" oninput="draftMeta(\''+s.key+'\',\'unit\',this.value)"></div>'
-   +'<div class="mfield"><label>站名</label><input aria-label="站名" value="'+esc(ms.name)+'" oninput="draftMeta(\''+s.key+'\',\'name\',this.value)"></div>'
-   +'<div class="mfield" style="flex:0 1 90px"><label>圖示</label><input aria-label="站別圖示" value="'+esc(ms.emoji)+'" oninput="draftMeta(\''+s.key+'\',\'emoji\',this.value)"></div>'
-   +'</div><div class="row" style="margin-top:8px"><div class="mfield"><label>本站詞彙</label><textarea aria-label="本站詞彙" oninput="draftMeta(\''+s.key+'\',\'vocab\',this.value)">'+esc(ms.vocab)+"</textarea></div></div></div>"
-   +(qn+an===0?'<p class="mtxt-empty">這一站目前 0 張卡（情境題 0 題・參考答案 0 句）。可以新增，或按上方「還原預設卡組」救回。</p>':"")
-   +cards.map((c,idx)=>c.type==="聾人文化"?"": /* 文化卡在聾人文化區編輯，保留原 index 對應 */
-     ('<div class="edit-card"><div class="row">'
-     +'<div class="mfield" style="flex:0 1 150px"><label>卡片類型</label><select aria-label="卡片類型" onchange="draftCard(\''+s.key+"',"+idx+',\'type\',this.value)">'
-     +[["情境任務","情境任務（題目）"],["手語表達","手語表達（參考答案）"]].map(o=>'<option value="'+o[0]+'"'+(c.type===o[0]?" selected":"")+">"+o[1]+"</option>").join("")+"</select></div>"
-     +'<div class="mfield"><label>'+(c.type==="手語表達"?"答案標題":"題目標題")+'</label><input aria-label="標題" value="'+esc(c.title||"")+'" oninput="draftCard(\''+s.key+"',"+idx+',\'title\',this.value)"></div>'
-     +'<button type="button" class="mbtn danger small" aria-label="刪除任務卡 '+esc(dispCardTitle(c))+'" onclick="removeDraftCard(\''+s.key+"',"+idx+')">刪除</button></div>'
-     +'<div class="row" style="margin-top:8px"><div class="mfield"><label>'+(c.type==="手語表達"?"注意事項":"題目內容")+'</label><textarea aria-label="內容" oninput="draftCard(\''+s.key+"',"+idx+',\'body\',this.value)">'+esc(c.body||"")+"</textarea></div></div>"
-     +'<div class="row" style="margin-top:8px">'
-     +'<div class="mfield"><label>手語語序（gloss，可留空）</label><input aria-label="手語語序" value="'+esc(c.gloss||"")+'" oninput="draftCard(\''+s.key+"',"+idx+',\'gloss\',this.value)"></div>'
-     +'<div class="mfield"><label>中文（可留空）</label><input aria-label="中文" value="'+esc(c.trans||"")+'" oninput="draftCard(\''+s.key+"',"+idx+',\'trans\',this.value)"></div>'
-     +'<div class="mfield"><label>提示 hint（可留空）</label><input aria-label="提示" value="'+esc(c.hint||"")+'" oninput="draftCard(\''+s.key+"',"+idx+',\'hint\',this.value)"></div>'
-     +"</div></div>")).join("")
-   +'<div class="row"><button type="button" class="mbtn ghost small" onclick="addDraftCard(\''+s.key+'\',\'情境任務\')">＋ 新增情境題</button>'
-   +'<button type="button" class="mbtn ghost small" onclick="addDraftCard(\''+s.key+'\',\'手語表達\')">＋ 新增參考答案</button></div></div>';}).join("")
+ const cardHtml=x=>{const c=x.c,idx=x.idx;
+  return '<div class="edit-card"><div class="row">'
+  +'<div class="mfield" style="flex:0 1 150px"><label>卡片類型</label><select aria-label="卡片類型" onchange="draftCard(\''+s.key+"',"+idx+',\'type\',this.value)">'
+  +[["情境任務","情境任務（題目）"],["手語表達","手語表達（參考答案）"]].map(o=>'<option value="'+o[0]+'"'+(c.type===o[0]?" selected":"")+">"+o[1]+"</option>").join("")+"</select></div>"
+  +'<div class="mfield"><label>'+(c.type==="手語表達"?"答案標題":"題目標題")+'</label><input aria-label="標題" value="'+esc(c.title||"")+'" oninput="draftCard(\''+s.key+"',"+idx+',\'title\',this.value)"></div>'
+  +'<button type="button" class="mbtn danger small" aria-label="刪除任務卡 '+esc(dispCardTitle(c))+'" onclick="removeDraftCard(\''+s.key+"',"+idx+')">刪除</button></div>'
+  +'<div class="row" style="margin-top:8px"><div class="mfield"><label>'+(c.type==="手語表達"?"注意事項":"題目內容")+'</label><textarea aria-label="內容" oninput="draftCard(\''+s.key+"',"+idx+',\'body\',this.value)">'+esc(c.body||"")+"</textarea></div></div>"
+  +'<div class="row" style="margin-top:8px">'
+  +'<div class="mfield"><label>手語語序（gloss，可留空）</label><input aria-label="手語語序" value="'+esc(c.gloss||"")+'" oninput="draftCard(\''+s.key+"',"+idx+',\'gloss\',this.value)"></div>'
+  +'<div class="mfield"><label>中文（可留空）</label><input aria-label="中文" value="'+esc(c.trans||"")+'" oninput="draftCard(\''+s.key+"',"+idx+',\'trans\',this.value)"></div>'
+  +'<div class="mfield"><label>提示 hint（可留空）</label><input aria-label="提示" value="'+esc(c.hint||"")+'" oninput="draftCard(\''+s.key+"',"+idx+',\'hint\',this.value)"></div>'
+  +"</div></div>";};
+ const sectionHtml=(kind,list,emptyText,addType,addLabel)=>
+  '<section class="deck-edit-section '+kind+'" aria-label="'+(kind==="q"?"題目・情境任務":"答案・手語表達")+'">'
+  +'<h4 class="deck-edit-section-title">'+(kind==="q"
+     ?"🎭 題目・情境任務（"+list.length+" 題）"
+     :"💬 答案・手語表達（參考答案，"+list.length+" 句）")+"</h4>"
+  +(list.length?list.map(cardHtml).join(""):'<p class="mtxt-empty">'+emptyText+"</p>")
+  +'<div class="row"><button type="button" class="mbtn ghost small" onclick="addDraftCard(\''+s.key+'\',\''+addType+'\')">'+addLabel+"</button></div></section>";
+ box.innerHTML='<div class="meditor deck-editor" style="'+stStyle(s)+'"><h3>✏️ 編輯任務卡・'+esc(ms.unit)+" "+esc(dispName(ms))+"</h3>"
+  +'<p class="small" style="margin:6px 0 10px;line-height:1.7">一次只編一站，用下方五站目錄切換，切站不會弄丟未保存的修改。情境任務＝題目（抽題、計數、集章只算它）；手語表達＝參考答案，預設隱藏。站名、本站詞彙在本站最上方改，頁面文字收在目錄下面；聾人文化在下方「聾人文化」區改。都可以清空、刪到 0 張，改完按最下方「保存卡組」。</p>'
+  +'<div class="deck-edit-stations" id="deckEditStations" role="group" aria-label="編輯任務卡五站目錄">'
+  +STATIONS.map((st,i)=>{const m=metaDraft.stations[st.key],cc=deckDraft[st.key]||[],on=i===deckEditIdx;
+    return '<button type="button" class="deck-edit-station-btn'+(on?" active":"")+'" style="'+stStyle(st)+'"'
+     +' aria-pressed="'+on+'"'+(on?' aria-current="true"':"")
+     +' aria-label="編輯第'+(i+1)+"站 "+esc(dispName(m))+"，情境題 "+cc.filter(c=>c.type==="情境任務").length
+     +" 題，參考答案 "+cc.filter(c=>c.type==="手語表達").length+' 句" onclick="goDeckEditStation('+i+')">'
+     +deckEditDirLabel(i,m)+"</button>";}).join("")
+  +"</div>"
+  +'<details class="deck-page-text"'+(deckPageTextOpen?" open":"")+' ontoggle="deckPageTextOpen=this.open">'
+  +"<summary>頁面文字（頁首、標題、頁尾…）</summary>"
+  +pageFields.map(f=>'<div class="row" style="margin-top:8px"><div class="mfield"><label>'+f[1]+'</label>'
+    +((f[0]==="title"||f[0]==="sub")
+      ?'<textarea aria-label="'+f[1]+'" oninput="draftPage(\''+f[0]+'\',this.value)">'+esc(metaDraft.page[f[0]])+"</textarea>"
+      :'<input aria-label="'+f[1]+'" value="'+esc(metaDraft.page[f[0]])+'" oninput="draftPage(\''+f[0]+'\',this.value)">')
+    +"</div></div>").join("")
+  +"</details>"
+  +'<h3 id="deckEditStationTitle" style="font-size:16px;margin:14px 0 8px">'+esc(ms.emoji)+" "+esc(ms.unit)+"・"+esc(dispName(ms))
+  +'（情境題 '+qs.length+" 題・參考答案 "+ans.length+" 句）</h3>"
+  +'<div class="edit-card"><div class="row">'
+  +'<div class="mfield" style="flex:0 1 130px"><label>單元名稱</label><input aria-label="單元名稱" value="'+esc(ms.unit)+'" oninput="draftMeta(\''+s.key+'\',\'unit\',this.value)"></div>'
+  +'<div class="mfield"><label>站名</label><input aria-label="站名" value="'+esc(ms.name)+'" oninput="draftMeta(\''+s.key+'\',\'name\',this.value)"></div>'
+  +'<div class="mfield" style="flex:0 1 90px"><label>圖示</label><input aria-label="站別圖示" value="'+esc(ms.emoji)+'" oninput="draftMeta(\''+s.key+'\',\'emoji\',this.value)"></div>'
+  +'</div><div class="row" style="margin-top:8px"><div class="mfield"><label>本站詞彙</label><textarea aria-label="本站詞彙" oninput="draftMeta(\''+s.key+'\',\'vocab\',this.value)">'+esc(ms.vocab)+"</textarea></div></div></div>"
+  +sectionHtml("q",qs,"這一站目前 0 題情境題。可以新增，或按下方「還原預設卡組」救回。","情境任務","＋ 新增情境題")
+  +sectionHtml("a",ans,"這一站目前 0 句參考答案。可以新增，或按下方「還原預設卡組」救回。","手語表達","＋ 新增參考答案")
+  +'<div class="row" style="margin-top:14px">'
+  +'<button type="button" class="mbtn danger small" onclick="restoreDefaultDeck()">還原預設卡組</button>'
+  +'<button type="button" class="mbtn danger small" onclick="restoreDefaultMetaText()">還原預設站名與頁面文字</button></div>'
+  +'<div class="deck-edit-bar">'
+  +'<button type="button" class="deck-edit-cancel" onclick="cancelEditDeck()">取消編輯</button>'
+  +'<button type="button" class="deck-edit-save" onclick="saveDeckDraft()">💾 保存卡組</button></div>'
   +"</div>";
+ const nav=$("#deckEditStations");
+ if(nav){const btn=nav.querySelector(".deck-edit-station-btn.active");
+  if(btn&&nav.clientWidth)nav.scrollLeft=Math.max(0,btn.offsetLeft-(nav.clientWidth-btn.offsetWidth)/2);}
 }
 /* ---------- 綜合大挑戰劇本 ---------- */
 const ROLE_COLORS={"主角":"#d3c2f0","家人":"#a98fd8","老闆":"#7c5cbf"};
