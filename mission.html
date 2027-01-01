@@ -1780,8 +1780,10 @@ function renderDeckEditor(){
   +'<button type="button" class="mbtn danger small" aria-label="刪除任務卡 '+esc(dispCardTitle(c))+'" onclick="removeDraftCard(\''+s.key+"',"+idx+')">刪除</button></div>'
   +'<div class="row" style="margin-top:8px"><div class="mfield"><label>'+(c.type==="手語表達"?"注意事項":"題目內容")+'</label><textarea aria-label="內容" oninput="draftCard(\''+s.key+"',"+idx+',\'body\',this.value)">'+esc(c.body||"")+"</textarea></div></div>"
   +'<div class="row" style="margin-top:8px">'
-  +'<div class="mfield"><label>手語語序（gloss，可留空）</label><input aria-label="手語語序" value="'+esc(c.gloss||"")+'" oninput="draftCard(\''+s.key+"',"+idx+',\'gloss\',this.value)"></div>'
-  +'<div class="mfield"><label>中文（可留空）</label><input aria-label="中文" value="'+esc(c.trans||"")+'" oninput="draftCard(\''+s.key+"',"+idx+',\'trans\',this.value)"></div>'
+  +(c.type==="手語表達"
+   ?'<div class="mfield"><label>手語語序（gloss，可留空）</label><input aria-label="手語語序" value="'+esc(c.gloss||"")+'" oninput="draftCard(\''+s.key+"',"+idx+',\'gloss\',this.value)"></div>'
+    +'<div class="mfield"><label>中文（可留空）</label><input aria-label="中文" value="'+esc(c.trans||"")+'" oninput="draftCard(\''+s.key+"',"+idx+',\'trans\',this.value)"></div>'
+   :"")
   +'<div class="mfield"><label>提示 hint（可留空）</label><input aria-label="提示" value="'+esc(c.hint||"")+'" oninput="draftCard(\''+s.key+"',"+idx+',\'hint\',this.value)"></div>'
   +"</div></div>";};
  const sectionHtml=(kind,list,emptyText,addType,addLabel)=>
